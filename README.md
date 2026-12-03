@@ -1,6 +1,7 @@
 # Substitution in Equity Portfolios - Replication Package
 
 **Authors:** Francesco Nicolai (BI Norwegian Business School) and Simona Risteska (Warwick Business School)  
+**Paper:** [Substitution in Equity Portfolios (PDF)](https://francesconicolai.github.io/papers/Substitution_Equity_Portfolios.pdf) | [Research page](https://francesconicolai.github.io/research/)  
 **Manuscript:** `paper/Substitution_in_Equity_Portfolios.tex` (`paper/Substitution_in_Equity_Portfolios.pdf`, November 2026)
 
 This repository contains the self-contained replication package for every table (Tables 1--11 and Appendix Tables B.1--E.1), figure (Figures 1--5), and empirical statistic in *Substitution in Equity Portfolios*.
