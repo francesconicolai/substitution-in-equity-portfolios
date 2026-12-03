@@ -1,0 +1,15 @@
+code,label,regime,est,se,N,regime_short
+bm,Market beta,Target matches past style,0.283762645208646,0.0770247624028869,234407,Matches style
+bm,Market beta,Target goes against past style,0.491067991466384,0.0918873358205609,234407,Against style
+bs,Size beta (SMB),Target matches past style,0.220372375994826,0.0714331091299779,234407,Matches style
+bs,Size beta (SMB),Target goes against past style,0.0548309990438297,0.0768336090277037,234407,Against style
+bh,Value beta (HML),Target matches past style,0.398796795249904,0.0796578999367311,234407,Matches style
+bh,Value beta (HML),Target goes against past style,0.0817266833747075,0.109510117712584,234407,Against style
+qlme,Log market cap,Target matches past style,0.0989574157641684,0.0652625243455066,213109,Matches style
+qlme,Log market cap,Target goes against past style,-0.078403843174635,0.0929086320826974,213109,Against style
+qbm,Book-to-market,Target matches past style,0.417075907560094,0.0929656945383504,203725,Matches style
+qbm,Book-to-market,Target goes against past style,0.236951050954135,0.0965187703604799,203725,Against style
+qop,Profitability,Target matches past style,0.448882191305622,0.0670133170947277,203725,Matches style
+qop,Profitability,Target goes against past style,0.317256973280823,0.0775815718867255,203725,Against style
+qmom,Momentum,Target matches past style,0.616866185092032,0.103465174730401,212719,Matches style
+qmom,Momentum,Target goes against past style,0.0599021867954929,0.108887379994696,212719,Against style

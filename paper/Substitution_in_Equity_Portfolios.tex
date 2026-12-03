@@ -1,0 +1,1200 @@
+\documentclass[11pt,twoside]{article}
+\usepackage{chadstyle, bbm, graphicx, booktabs, longtable, afterpage, subcaption, float, amsmath, amssymb, amsthm, mathtools, bm, array}
+\usepackage[section]{placeins}
+\usepackage{adjustbox}
+\usepackage{enumitem}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage{cmap}
+
+% Float placement tuned for JFE / RFS exhibit density
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+% Math operators and macros
+\DeclareMathOperator{\cov}{cov}
+\DeclareMathOperator{\var}{var}
+\DeclareMathOperator{\diag}{diag}
+\providecommand{\E}{\mathbb{E}}
+\renewcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\sym}[1]{\rlap{$^{#1}$}}
+
+% =============================================================================
+% DRAFTING SKELETON TOGGLE
+% Keep \outlinetrue while writing; switch to \outlinefalse to hide all prompts.
+% =============================================================================
+\newif\ifoutline
+\outlinefalse
+
+\newcommand{\para}[2]{%
+  \ifoutline
+  \par\smallskip\noindent
+  {\small\setstretch{1.14}\sloppy\textbf{\color{ChadBlue}[#1]}#2\par}\smallskip
+  \fi
+}
+
+\newcommand{\abspoint}[2]{%
+  \ifoutline
+  \par\noindent{\footnotesize\textbf{\color{ChadBlue}[#1]}\enspace #2\par}\vspace{2pt}
+  \fi
+}
+
+\hypersetup{
+  pdftitle={Substitution in Equity Portfolios},
+  pdfauthor={Francesco Nicolai and Simona Risteska},
+  pdfsubject={Asset demand systems; portfolio choice; substitution; institutional investors},
+  pdfkeywords={asset demand systems, portfolio choice, substitution, mutual funds, institutional investors, mergers and acquisitions}
+}
+
+\runningheads{Nicolai and Risteska}{Substitution in Equity Portfolios}
+\setlength{\headheight}{14.5pt}
+
+\begin{document}
+
+% =============================================================================
+% TITLE PAGE
+% =============================================================================
+\begin{spacing}{0.9}
+\begin{titlepage}
+\title{Substitution in Equity Portfolios}
+\author{%
+  \large Francesco Nicolai\\[-2pt]
+  \normalsize BI Norwegian Business School
+  \and
+  \large Simona Risteska\\[-2pt]
+  \normalsize Warwick Business School}
+\date{\small November 2026}
+\maketitle
+\thispagestyle{empty}
+
+\vspace{-0.3in}
+\begin{abstract}
+\noindent
+Contrary to standard portfolio choice models, institutional equity investors do not hedge risk when substituting across stocks in their portfolios. In a comprehensive sample of US and global all-cash takeovers across six institutional datasets, investors scale existing holdings proportionally with no tilt toward correlated, bad-state, macro-hedging, or same-country and currency peers. At the extensive margin, $65\%$ of equity redeployment goes to new purchases or avoided sales, and funds keep a constant number of stocks in their portfolios chosen from style and country mandates. For asset demand systems, mandates and finite portfolio slots govern stock selection, while logit weights closely approximate held positions.
+\par\medskip\noindent\keywords{asset demand systems, portfolio choice, substitution, mutual funds, institutional investors, mergers and acquisitions.}
+\par\smallskip\noindent\JEL{G11, G12, G15, G23, G34.}
+\end{abstract}
+\end{titlepage}
+\end{spacing}
+
+\onehalfspacing
+
+% =============================================================================
+% SECTION 1: INTRODUCTION
+% =============================================================================
+\section{Introduction}\label{sec:intro}
+
+How investors substitute between assets is a central ingredient of portfolio choice models, yet direct evidence from actual portfolios remains scarce. Standard models \citep{Mar52,Mer73} suggest that substitution runs through covariance in the distribution of payoffs. So, for instance, when a stock is removed from the investment universe, an investor should substitute with stocks, or portfolios of stocks, with similar characteristics and risk. Against this benchmark, \citet{KY19} logit demand is hard to defend since it imposes independence of irrelevant alternatives (IIA), which forces the investor to spread the cash from the removed stock proportionally across existing holdings. This is a well-known shortcoming of logit demand models: \citet{FFN26} and \citet{AW25} show that imposing IIA when investors hedge payoffs can severely bias demand elasticities.
+
+Yet, against what theory suggests, real-world institutional portfolios behave in a way that is remarkably similar to what logit demand models predict. We analyse the response of institutional investors to 2,326 US and 4,889 global all-cash acquisitions in the 2002--2024 period. Institutional investors spread the cash deriving from the delisted stocks across their existing holdings in a way that is insensitive to correlation, substitution in bad states of the world, macro shock substitutes, or same-country and currency stocks. At the intensive margin, institutional demand closely matches the one of \citet{KY19}. However, logit demand systems miss a key ingredient at the extensive margin. Standard logit takes the set of stocks a fund holds as fixed, but we find that active funds behave as if they have a fixed target number of portfolio slots within a style and country mandate. When stocks are delisted, a slot is freed up and about 65\% of equity redeployment goes to new buys and avoided exits. Funds refill 88\% of lost holding counts from their pre-deal style and country mandates, leaving post-deal new buys largely insensitive to how far an acquired stock deviated from the fund's prior style.
+
+Testing how investors allocate cash across stocks, and estimating cross-stock substitutions and diversions, is not a trivial task. First, one could use investor inflows as an exogenous source of cash and see how investors allocate it. This is the standard approach of \cite{PW08} or \citet{Lou12}. However, ordinary investor inflows scale holdings proportionally both in standard models, like mean-variance, and logit. Hence, we cannot use inflows to tell the two apart. Second, estimating cross-stock substitution from price changes is hard because it requires a separate instrument per stock. However, for correlated assets, it is hard to find a shock that satisfies the exclusion restriction, i.e., affects the price of stock $k$ and not of the correlated stock $k'$. And this is true for a whole cross-section of stocks that runs in the thousands of names. Third, even when funds do not trade, interim returns affect dollar weights absent any trade. Routine trimming of large positions creates spurious cross-substitutions if not controlled. For these reasons, to identify substitution, we borrow the choice-set removal design from the industrial organisation literature \citep{CM13,CM21,RRW22} and study the response of institutional investors to stock removals. Unlike investor inflows, this experiment breaks down the observational equivalence between risk-based models and logit demand systems, provides us with an exact control group (non-holders at the time of the announcement), and does not require many price instruments. Stock-by-deal fixed effects absorb all stock-specific prices, earnings, and industry news, and fund-by-deal fixed effects absorb any fund time-varying confounder like flows or average portfolio scaling. In particular, we study the response of institutional investors to all-cash acquisitions. The main analysis runs on a US sample of 2,326 all-cash mergers linked to active CRSP mutual fund holdings. We replicate all the findings using SEC N-PORT, LSEG S12, SEC Form 13F, FactSet worldwide fund holdings, and CSMAR Chinese equity mutual funds. The behaviour of investors is virtually identical across investors and geographies.
+
+At the intensive margin, on holdings that the fund maintains between the merger announcement and the delisting, investors do not tilt their shares towards stocks that covary with the delisted firm. Uncontrolled correlation slopes are small and slightly negative, opposite to the positive tilt predicted by hedging, and become statistically indistinguishable from zero once routine rebalancing controls enter. For high-exposure holders with a weight of more than $1\%$ in the delisted stock (mean $w_j = 1.86\%$), diverting cash towards the top decile of most correlated peers should raise their shares by roughly $9\%$ relative to the remaining $90\%$ of stocks, while we find that holders average $-0.4\%$ (and non-holders $+0.6\%$) in the top decile. A clear failure of risk-based substitution, at least at the stock-by-stock level. On the other hand, we show in Figures~\ref{fig:bins} and~\ref{fig:mv_bins} that investors scale their holdings almost proportionally to their starting weights. We then show that scaling is risk-insensitive when we use the sample covariance matrix, \cite{LW04} covariance, or a matrix estimated assuming a three-factor structure. We also propose a model-free test that does not require us to estimate any covariance in Section~\ref{sec:res_covfree}, and show that continuing trades rise with existing portfolio weights. We then show that the results are identical if we assume investors have expected utility preferences or \cite{Mer73} ICAPM preferences in Section~\ref{sec:res_eu}. Finally, the results are not affected by portfolio inertia or benchmarking, as shown in Section~\ref{sec:res_sticky}. At the intensive margin, institutional substitution behaves closely in line with logit demand as in \cite{KY19}.
+
+We then move to the study of the response at the extensive margin in Section~\ref{sec:extensive}. Here first we compare the response to investor inflows. Measured per pre-deal dollar of target value, $99.6$ cents are redeployed into equities, with $64.8$ cents at the extensive margin ($46.0$ cents in new buys and $18.9$ cents in fewer exits; $65.1\%$ of equity redeployment) and $34.8$ cents scaling existing positions. Adjusting for the $34.7\%$ median takeover premium between announcement and delisting lowers total equity redeployment to $74.6$ cents per realised cash dollar (comparable to $81.9$ cents for inflows), while keeping the within-equity extensive-margin share virtually unchanged at $64.8\%$ ($65.1\%$ per pre-deal dollar) for takeovers versus $28.2\%$ for inflows ($20.4$ cents in new buys, $2.7$ cents in fewer exits, and $58.8$ cents in existing stocks). We also show in Section~\ref{sec:ext_factors} that newly included stocks do not hedge factor exposure and are picked in the universe of stocks with the same style as existing positions. The results in Section~\ref{sec:ext_slots} show that institutional investors behave as if they have a fixed number of slots they can allocate. First, even outside takeovers, fund fixed effects explain $90.5\%$ of holding count variation with an autocorrelation of $0.993$ between reports, $0.963$ at one year, and $0.911$ at three years. Focused funds average $9.1$ gross name changes per report (median $5$), yet the median net count change between reports is only $1$ stock. Once a stock is delisted, the holding count falls by only $0.116$ instead of $1.00$. The size of newly created positions is explained by the typical size of positions in the fund, with a loading of $0.754$ on the fund's pre-deal median position weight, compared to a loading of $0.047$ on the weight of the delisted stock. Among unheld companies, losing a stock raises the probability of re-initiating a formerly held stock by $130$ basis points ($+12.1\%$ relative to baseline) for popular Lipper style peers versus $33$ basis points ($+4.3\%$) for top-decile correlated peers, and on strictly \emph{de novo} picks never held in the prior three years it raises initiation by $157$ basis points ($+58.9\%$ relative to baseline) for Lipper style peers versus an insignificant $7$ basis points ($+6.1\%$) for correlated peers. At the extensive margin, investors behave as if they have a binding target number of holdings replenished from a pool of style peers.
+
+In Section~\ref{sec:external} we replicate the findings across datasets with different investors and across geographies. All the findings are virtually identical across N-PORT, S12, Form 13F, FactSet worldwide funds (both US and non-US funds facing foreign takeovers), and Chinese equity mutual funds from CSMAR. There is zero tilt towards correlated peers (effect between $-0.0104$ and $+0.0002$); new purchases have a loading between $0.68$ and $0.73$ on typical position size, compared to between $0.03$ and $0.07$ on the lost target weight. Fund fixed effects explain $85\%$ to $97\%$ of the variation in holding count across US and global investors. We show in Section~\ref{sec:ext_ctry} that in diversified global funds, continuing holdings approximately follow IIA across countries (effect of $-0.0002$) and currencies (effect of $-0.0004$), which is at odds with models that employ nested logit on held stocks. On the exact same takeover, on the other hand, single-country funds (i.e., those with a concentration above $85\%$) put $89.7\%$ of new buys in the country of the delisted stock compared to $22.7\%$ for global funds. We therefore learn that segmentation operates at the mandate/investment universe level.
+
+Based on the previous results we draw some lessons regarding the estimation of asset demand systems in Section~\ref{sec:implications}. We suggest adopting a two-stage portfolio model that clarifies the strengths and shortcomings of standard demand systems. In the first stage, the manager selects an active set of stocks $S$ from an observable style and country consideration set $U_f$ subject to a binding slot capacity $|S|\leq K_f$. This mechanism is consistent with the results in Sections~\ref{sec:extensive} and~\ref{sec:external}. In the second stage, conditional on the chosen set $S$, the manager chooses the size of its positions by trading off stock-level conviction against portfolio concentration. When we measure the latter using Shannon entropy, we obtain exactly the \citet{KY19} logit demand system and proportional IIA scaling. Conditional on the stocks a fund holds, \citet{KY19} logit demand is a good empirical approximation of what we observe in real-world portfolios; omitting covariances or cross-asset risk measures as suggested by \cite{FFN26} and \cite{AW25} introduces very small bias in stock-level own-price demand elasticities: at the $95\%$ upper bound, the median bias is $0.1\%$ under controlled OLS and $2.1\%$ under controlled split-sample IV ($0.9\%$ and $12.4\%$ at the 90th percentile). However, asset demand systems need richer structure at the margin of Stage~1, i.e., at the extensive asset selection margin. Incorporating observable consideration sets $U_f$ \citep{Gra26} and portfolio slot constraints $K_f$ into Stage~1 provides a single mechanism\footnote{\cite{NR26} develop and estimate a two-stage asset demand system with latent consideration sets, incumbent inattention, and portfolio slot limits.} that accounts for style segmentation \citep{HHHKL25,PW26} and international home-country bias \citep{MNS20,CHR22,KY26} while preserving logit tractability in Stage~2.
+
+\subsection{Related literature}\label{sec:lit}
+
+\citet{Sch72} argued that arbitrage across similar securities is responsible for keeping individual demand curves flat. However, papers on index inclusion and benchmarking have documented significant price responses to non-fundamental demand shocks \citep{Shl86,CHL15,PS23}. \citet{WZ02} link larger S\&P 500 inclusion jumps to stocks without close substitutes; \citet{Gre05} studies a natural experiment where the Nikkei replaced 30 stocks in April 2000 and finds that cross-price spillovers align with their return covariances; on the theory side, \citet{Pet09} and \citet{DKL25} show that in calibrated portfolio models stock-specific risk that cannot be hedged in the cross-section and benchmarked mandates make individual demand inelastic. While the evidence is suggestive, price reactions around index events blend the reaction of various short-term (hedge funds, arbitrageurs, market makers) and long-term oriented investors (pension funds, mutual funds) and cannot reveal how portfolio managers adjust their own holdings. This is why it is crucial to use individual micro-data on position-level quantities around shocks such as stock removals, which allows us to purge equilibrium moves via stock-by-deal fixed effects and isolate institutional demand directly. 
+
+Characteristics-based demand systems \citep{KY19,GK21,KRY24,HHL25} often estimate institutional demand from holdings by imposing logit IIA. Among various critiques for these models, \citet{FFN26,FFN26b} and \citet{AW25} prove theoretically that imposing IIA biases estimated price elasticities whenever investors trade off expected returns against risk measured by payoff covariances or bad-state marginal utility. This argument is quite appealing to a financial economist in theory and has guided our tests. Therefore we connect to this literature by showing that this theoretical shortcoming is not supported in the data, and has a minimal effect on the estimation of own price elasticities. Two contemporaneous papers reach complementary conclusions to ours from different designs. \citet{CD26} regress Form 13F holdings on cross-stock prices instrumented with \citet{KY19} mandate dummies and estimate a near-zero covariance cross-price parameter, while \citet{DKL26} study own-stock trade scaling and flow-induced price multipliers, adding a relative-entropy adjustment cost to mean-variance demand and estimating zero covariance risk from aggregate price responses while holding entries and exits fixed (and finding that standard \citet{KY19} holdings instruments fail to identify those parameters directly in holdings). Our choice-set removal design advances this evidence along three dimensions. First, it uses stock-by-deal fixed effects to absorb all stock-level prices and news without relying on cross-sectional price instruments or aggregate price-multiplier calibrations, letting us test covariance, expected-utility bad-state, macro-ICAPM, and international country and currency substitution directly in portfolio quantities. Second, a near-zero covariance sensitivity does not by itself establish how cash is reallocated across holdings; our takeover delistings paired with our covariance-free tests let us test proportional scaling directly on continuing positions without specifying a risk model. Third, whereas Form 13F pools entire management companies, \citet{DKL26} hold entries and exits fixed, and both papers examine US institutions only, our CRSP cash-deployment decomposition shows that two-thirds of takeover equity redeployment moves at the extensive margin, and our six US and international panels show that funds refill portfolio slots from style and country mandates. Related to our findings, \citet{HHHKL25} separate stock-picking substitution from characteristic-based tilts and estimate duration and rating substitution in corporate bonds, consistent with other demand based studies in fixed income portfolios where maturity and rating buckets create close substitutes \citep{KKNY21,BSSS26,CFL26}. We are able to test both layers directly in equity holdings.
+
+Another strand of the literature focuses on mutual fund flows and corporate payouts, examining how institutions deploy cash across shocks. Flow-induced trading experiments \citep{CS07,PW08,Lou12,EGJ12,War20} rely on investor inflows and outflows. The limit of this design is that flows should scale holdings proportionally under both mean-variance and logit preferences and therefore cannot help in distinguishing between the two, at least at the intensive margin. We break this equivalence by employing the standard experiment of consideration set reductions borrowed from the industrial organisation literature. Closest to our empirical setting, \citet{Che24} studies 386 large US cash mergers from 1999 to 2011 in trade and holdings data to show that target holders reinvest cash rapidly into recently bought stocks. He however imposes proportional reinvestment by assumption to construct a return-predicting demand-pressure measure, complementing dividend-reinvestment evidence in \citet{HS19,HS25}. On the other hand, instead of assuming proportionality to predict stock returns, we test IIA directly across every surviving holding against covariance and other risk-based alternatives (as well as industry and characteristic peers). On the factor side, \citet{PW26} show that value and growth funds trade against slow-moving characteristic drift to maintain stable factor loadings. We build on their findings by showing that, in discrete stock removal experiments, a pure 50/50 coin-flip placebo ($0.30$) and pre-announcement style horse races reveal that standard factor-restoration regressions conflate active risk hedging with routine replacement draws from a fund's persistent style universe.
+
+In our two-stage framework, stage~1 explicitly builds on theories of limited attention \citep{Mer87,VNV10,KVNV16} and empirical studies of concentrated active portfolios \citep{KSZ05,CP09,BP13,BCRR23,Che25}, together with style comovement \citep{BS03,Boy11,AP14} and menu-partition heuristics \citep{HJ06}. As far as we are aware, the only paper studying these themes in the context of demand systems is \citet{Gra26}. Compared to \citet{Gra26}, who estimates cross-sectional censoring over style-and-industry consideration sets, our tests identify the mechanism behind these results, namely binding slot capacity $K_f$. Stage~2, on the other hand, builds on ambiguity-aversion and perturbed-utility foundations for entropy weighting \citep{UW03,MM15,FIS15}, explaining why continuing reinvestment scales proportionally with initial weights instead of residual-variance precision as in \citet{TB73}. In an international context, global nested-logit demand systems \citep{KY26,JRZ25} build stronger within-country substitution into weights, while rebalancing theories \citep{HR06,CHR22} predict active hedging of country and currency exposures alongside documented home-country and currency bias \citep{CR13,MNS20}. We compare single-country and diversified global funds facing the loss of the exact same stock and show that global funds obey IIA across countries and currencies on continuing holdings while country segmentation arises at the extensive margin from entry mandates.
+
+Methodologically, our empirical design adapts choice-set removal and diversion-ratio tools from industrial organisation to equity portfolios. \citet{HM84} introduced choice subset tests of IIA. \citet{BLP95,Pet02} and \citet{BLP04,BP07,BH21,EMY22,GMY24} discipline substitution using second-choice data, while \citet{LN19} do so with attribute-target sparse demand. Quasi-experimental product removals, such as vending-machine stockouts \citep{CM13,CM21} and disaster-induced hospital closures \citep{RRW22} are also studied in industrial organisation. In these studies, forced removals usually generate diversion towards close substitutes and strongly reject IIA. On the other hand, we find that institutional equity portfolios display the reverse intensive-margin pattern, satisfying IIA across surviving holdings while concentrating non-proportional substitution in slot-constrained entries drawn from the fund's mandate.
+
+% =============================================================================
+% SECTION 2: DATA, EMPIRICAL DESIGN, AND BENCHMARK PREDICTIONS
+% =============================================================================
+\section{Data and Empirical Design}\label{sec:data}
+
+Our main sample tracks 2,326 completed all-cash acquisitions of US common stocks from 2002 to 2024, matched between SDC Platinum and CRSP. Holdings come from active US equity mutual funds in the CRSP mutual fund database after dropping index funds, ETFs, and portfolios with fewer than 20 stocks. Of the 2,326 deals, 2,249 enter the active mutual fund sample (2,099 with at least one qualifying active fund holder, and 2,103 with at least 24 pre-announcement monthly target returns for the continuing-holdings regressions), giving 107,976 holder fund-deals across 7,709 funds (including sampled controls) in Table~\ref{tab:summary_stats} (103,556 with non-missing 60-month return correlations). In each deal we keep every active target holder and draw up to 100 non-holders at random as controls, for 261,244 fund-deals in all. For the position-level continuing-holdings panel (16.52 million pre-deal positions and 13.16 million continuing positions), we keep every pre-deal holding in the target's two-digit SIC industry together with a deterministic random sample of up to 60 other pre-deal holdings per fund-deal to keep estimation tractable, while all portfolio-level analyses (cash deployment, holding counts, dollar diversion ratios, and covariance-free tests) use complete unsampled portfolios. If a deal is announced on date $A$ and delists on date $D$, we pair each fund's last report on or before $A$ ($r_0 \le A$) with its first report after $D$ ($r_1 > D$). The median deal closes in 86 days. Because funds report quarterly or semiannually, the median gap between $r_0$ and $r_1$ is 182 days. Fixing $r_0$ on or before announcement leaves out merger arbitrageurs who buy after the deal becomes public and keeps announcement run-ups out of pre-deal target weights $w_{fj}$. All trades and weights use split-adjusted shares valued at $r_0$ prices, so returns between $r_0$ and $r_1$ do not enter measured trades. Monthly CRSP returns over the 60 months strictly before $A$ give $\rho_{jk}$, $\cov(r_k, r_j)$, and covariance with the fund's remaining portfolio $\cov(r_k, r_{p,-j})$. Fund flows are net percentage changes in total net assets, adjusted for fund returns and fund mergers. Position-level share changes and covariance regressors are winsorised at the 1st and 99th percentiles, as are the sizing and exposure outcomes (dollar diversion ratios and acquirer excess shares at the 0.5th and 99.5th). The fund-deal cash-deployment and holding-count regressions trim observations outside the 1st to 99th percentile range of any outcome component or of fund flows.
+
+Five further datasets extend the evidence to other institutions and countries (six datasets in total). On the US side, we match the same 2,326 mergers to CRSP mutual funds in the mandatory Form N-PORT era (from 2019Q3), LSEG (formerly Thomson Reuters) S12 mutual fund reports, and quarterly SEC Form 13F institutional filings (LSEG s34). Outside the United States, FactSet Ownership (formerly LionShares) covers 5,035 all-cash takeovers from 2002 to 2024 across 70 non-US markets and the US (4,889 with non-missing pre-announcement return correlations). Foreign funds report on staggered schedules and cross-border squeeze-outs can drag on after closing. For the country and currency tests in Section~\ref{sec:ext_ctry}, we therefore drop windows longer than 200 days and require at least 80\% of holders to have exited by $r_1$, which leaves 3,323 deals (916 cross-border) across 11,516 funds and 192,658 holder fund-deals; stock prices and USD exchange rates are both held at their $r_0$ values. A sixth dataset from CSMAR follows Chinese equity mutual funds (all funds holding at least 20 stocks at semiannual reports, without an explicit active/index filter) around 80 Shanghai and Shenzhen A-share delistings between 2006 and 2024.
+
+
+
+% TABLE 1: Summary Statistics (JF / RFS two-panel tabular* house style)
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+
+% --- Panel A ---
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c r r r r r r r @{}}
+\toprule
+\multicolumn{9}{@{}l}{\textit{Panel A: Coverage across institutional datasets}} \\
+\midrule
+Dataset & Period & Deals & Funds & \shortstack[r]{Holder\\obs.} & \shortstack[r]{Mean\\$N_0$} & \shortstack[r]{Mean\\$w_j$ (\%)} & \shortstack[r]{Med.\\$w_j$ (\%)} & \shortstack[r]{Med.\\days} \\
+\midrule
+CRSP Active Mutual Funds (Main US) & 2002--2024 & 2,249 & 7,709 & 107,976 & 640.8 & 0.53 & 0.20 & 182 \\
+CRSP Active Mutual Funds (N-PORT Era) & 2019Q3--2024 & 385 & 3,086 & 22,410 & 795.9 & 0.39 & 0.10 & 182 \\
+LSEG/Thomson S12 Mutual Funds & 2002--2024 & 2,326 & 2,038 & 40,960 & 659.7 & 0.53 & 0.19 & 184 \\
+Form 13F Institutions & 2002--2024 & 2,326 & 9,388 & 217,690 & 1,361.4 & 0.22 & 0.01 & 183 \\
+FactSet Global Active MF (All) & 2002--2024 & 5,035 & 41,705 & 381,897 & 1,293.3 & 0.34 & 0.06 & 184 \\
+FactSet Global Clean Country/FX & 2002--2024 & 3,323 & 11,516 & 192,658 & 1,359.2 & 0.30 & 0.05 & 181 \\
+China Equity Mutual Funds (CSMAR) & 2006--2024 & 80 & 1,557 & 3,023 & 226.9 & 1.61 & 0.44 & 182 \\
+\bottomrule
+\end{tabular*}
+
+\vspace{8pt}
+
+% --- Panel B ---
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r r r r r r @{}}
+\toprule
+\multicolumn{7}{@{}l}{\textit{Panel B: Variable distributions in the main US active mutual fund sample}} \\
+\midrule
+Variable & Mean & SD & P10 & Median & P90 & Obs. \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Deal level}} \\
+\quad Deal completion window, $D - A$ (days) & 106.3 & 67.5 & 42.0 & 86.0 & 211.0 & 2,326 \\
+\quad Active mutual fund holders per deal & 46.4 & 53.3 & 1.0 & 28.0 & 117.0 & 2,326 \\
+\addlinespace[4pt]
+\multicolumn{7}{@{}l}{\textit{Fund-deal level}} \\
+\quad Target portfolio weight $w_j$, holders (\%) & 0.53 & 0.82 & 0.01 & 0.20 & 1.46 & 107,976 \\
+\quad Holdings count at $r_0$ ($N_0$, all fund-deals) & 328.9 & 563.7 & 37.0 & 98.0 & 909.0 & 261,244 \\
+\quad Equity portfolio value at $r_0$ (\$M) & 1,403.3 & 5,234.4 & 18.1 & 259.5 & 2,663.4 & 261,244 \\
+\quad Report window, $r_1 - r_0$ (days) & 187.8 & 88.2 & 91.0 & 182.0 & 304.0 & 261,244 \\
+\quad Merger-adjusted fund flow (\%) & 2.91 & 31.60 & $-$16.18 & $-$2.50 & 20.32 & 231,148 \\
+\quad Annual fund turnover (\%) & 74.7 & 69.9 & 18.0 & 59.0 & 139.0 & 221,082 \\
+\quad Portfolio HHI at $r_0$ & 0.0196 & 0.0187 & 0.0041 & 0.0155 & 0.0394 & 261,244 \\
+\quad Holding count change, $\Delta N$ ($20 \le N_0 \le 100$) & 1.33 & 33.49 & $-$7.00 & 0.00 & 8.00 & 133,448 \\
+\quad New entries, $N_{\text{ent}}$ ($20 \le N_0 \le 100$) & 15.86 & 35.66 & 2.00 & 10.00 & 34.00 & 133,448 \\
+\quad Other exits, $N_{\text{ex}}$ ($20 \le N_0 \le 100$) & 14.35 & 13.24 & 2.00 & 10.00 & 32.00 & 133,448 \\
+\quad Median holding weight, $w_{\text{med}}$ (\%) & 0.49 & 0.61 & 0.02 & 0.20 & 1.30 & 107,341 \\
+\quad Average new-buy weight, $w_{\text{new}}$ (\%) & 0.44 & 0.55 & 0.02 & 0.21 & 1.15 & 107,341 \\
+\addlinespace[4pt]
+\multicolumn{7}{@{}l}{\textit{Position level}} \\
+\quad Log share change, $\Delta\log q$ (continuing) & 0.020 & 0.536 & $-$0.454 & 0.000 & 0.518 & 13,155,689 \\
+\quad Full position exit indicator & 0.204 & 0.403 & 0.000 & 0.000 & 1.000 & 16,519,769 \\
+\quad Initial stock weight, $w_{k0}$ (\%) & 0.86 & 1.23 & 0.01 & 0.43 & 2.26 & 16,519,769 \\
+\quad 60-month return correlation ($\rho_{jk}$) & 0.212 & 0.180 & $-$0.017 & 0.211 & 0.444 & 16,519,769 \\
+\quad Annualised $\cov(r_k, r_j)$ & 0.0423 & 0.0520 & $-$0.0022 & 0.0289 & 0.1044 & 16,519,769 \\
+\quad Annualised $\cov(r_k, r_{p,-j})$, holders & 0.0417 & 0.0316 & 0.0109 & 0.0331 & 0.0840 & 9,055,917 \\
+\bottomrule
+\end{tabular*}
+
+\caption{\label{tab:summary_stats}{\color{ChadRed}\bfseries Summary statistics.}\\
+{\small Panel A reports sample coverage across the six institutional datasets used in the paper (with FactSet Ownership shown both overall and on the clean country/FX subsample): completed 100\%-cash acquisitions (A-share delistings in China), unique active funds or 13F institutions, holder fund-deal observations ($w_j > 0$), mean pre-deal holdings count among holders only ($N_0$), mean and median target portfolio weight ($w_j$, in \%), and median report-to-report window ($r_1 - r_0$, in days). FactSet Global Active MF (All) covers 70 non-US countries plus the United States; FactSet Global Clean Country/FX excludes windows exceeding 200 days, requires $\ge 80\%$ holder exit by $r_1$, and includes 916 cross-border deals. Panel B reports variable distributions at the deal, fund-deal (pooling holders and sampled non-holders unless noted), and position levels (all same-two-digit-SIC holdings plus up to 60 randomly sampled holdings per fund-deal) in the main CRSP active US equity mutual fund sample (2002--2024). All share changes and weights use split-adjusted shares valued at pre-deal ($r_0$) prices (and $r_0$ USD exchange rates in FactSet, except the broad FactSet $w^{\text{new}}_{fe}$ average in Table~\ref{tab:ext_global} which uses post-deal $r_1$ USD values). Return correlations ($\rho_{jk}$), target covariances ($\cov(r_k, r_j)$), and covariances with the fund's continuing portfolio excluding target $j$ ($\cov(r_k, r_{p,-j})$) are computed over the 60 monthly CRSP returns ending strictly before announcement $A$.}}
+\end{table}
+
+Panel~A of Table~\ref{tab:summary_stats} lists coverage across the six datasets (with FactSet shown both overall and on the clean country/FX subsample). Target weights average 0.53\% of equity in CRSP and S12 active US funds (median 0.20\%, 90th percentile 1.46\%) and 1.61\% in the more concentrated Chinese funds, which hold 227 stocks on average. Form 13F filers hold 1,361 stocks on average and put 0.22\% in the target because a single 13F report pools an entire management company. Median reporting windows run from 181 to 184 days in all panels.
+
+Panel~B gives distributions for the main CRSP sample. Target holders run broader portfolios than randomly sampled non-holders (mean 640.8 stocks across 107,976 holder fund-deals in Panel~A versus 109.2 across 153,268 non-holder fund-deals, pooling to 328.9 across all 261,244 fund-deals in Panel~B; median 98 stocks, \$259.5 million in equity, HHI 0.0155), as a fund with more names is mechanically more likely to own any given target; Appendix Table~\ref{tab:controls_hetero} verifies that our continuing-holdings estimates are invariant to matching on pre-deal breadth $N_0$ and to inverse-probability sampling weights. Funds trade actively over a six-month window. Median annual turnover is 59\% (mean 74.7\%), 20.4\% of pre-deal positions are sold off completely by $r_1$, and log share changes on the 13.16 million continuing positions have a standard deviation of 0.536. Merger-adjusted flows also vary widely (standard deviation 31.6\%). Among funds with 20 to 100 holdings, the median fund opens 10 positions and closes 10 others over the window, leaving the median change in stock count at zero, and its average new position (median 0.21\%) is roughly the size of its median existing position (0.20\%). Pre-announcement 60-month correlations $\rho_{jk}$ run from $-0.017$ at the 10th percentile to $0.444$ at the 90th. Internet Appendix~\ref{ia:construction} records the sample screens and replication checks.
+
+\subsection{Empirical specification and identification}\label{sec:data_spec}
+
+In our baseline specification, we test whether investors tilt their weights toward stocks whose returns covary with the disappearing firm. We start by focusing on positions held at both $r_0$ and $r_1$, and we estimate
+\begin{equation}\label{eq:reg}
+  \Delta\log q_{fek} = a_{fe} + b_{ek} + \beta\,\big(w_{fj} \times S_{jk}\big) + \varepsilon_{fek},
+\end{equation}
+where $\Delta\log q_{fek} = \log(q_{fek, r_1}/q_{fek, r_0})$ is log split-adjusted share growth in surviving stock $k$, $w_{fj}$ is fund $f$'s target weight at $r_0$ (in percentage points, zero for non-holders), and $S_{jk}$ is pre-announcement payoff similarity between target $j$ and stock $k$. In our baseline regressions, $S_{jk}$ is either the continuous 60-month return correlation $\rho_{jk}$ or an indicator $\text{top}_{10\%}$ equal to one when stock $k$ ranks in the top 10\% of $\rho_{jk}$ across unique stocks held by sample funds in deal $e$ (requiring at least 24 common pre-announcement monthly returns). We compute that 90th-percentile cutoff separately across unique stocks in each deal so market-wide correlation swings over time do not push whole periods into the top group and same-SIC2 oversampling in the regression panel does not distort the threshold, while $\beta$ directly gives the extra share growth in a target's closest peers relative to the other 90\% of stocks per percentage point of $w_{fj}$. The fund-by-deal intercept $a_{fe}$ partials out fund flows, cash balances, and any uniform scaling of the portfolio in deal $e$, therefore $\beta$ measures a tilt across surviving stocks. On the other hand, the stock-by-deal fixed effect $b_{ek}$ absorbs everything common to stock $k$ during deal $e$, including earnings news and price changes, so $\beta$ is identified from holders versus non-holders trading the same stock over the window. Standard errors are clustered two-way by deal and fund (ordinary least squares tables report the 11,493,746 observations remaining after dropping 1,661,943 fixed-effect singletons from the 13,155,689 continuing positions in Table~\ref{tab:summary_stats}, whereas deal-level Bayesian bootstrap tables report the pre-singleton count with identical point estimates).
+
+\subsection{Predictions: mean-variance versus logit}\label{sec:data_pred}
+
+Consider a mean-variance investor who chooses weights $w_f$ across risky stocks to maximise $w_f'\mu_f - \frac{\gamma}{2} w_f'\Sigma w_f$, where $\mu_f$ is her vector of expected excess returns, $\Sigma$ is the return covariance matrix, and $\gamma > 0$ is risk aversion. We can partition $w_f = (w_{f,-j}, w_{fj})'$ and $\Sigma$ into surviving stocks $-j$ and the target $j$. Before the acquisition ($w_{fj} > 0$), the first-order condition for surviving stocks is $\mu_{f,-j} - \gamma(\Sigma_{-j,-j} w_{f,-j} + \Sigma_{-j,j} w_{fj}) = 0$. Once the target $j$ delists for cash ($w_{fj}^{\text{new}} = 0$), the condition on the same stocks becomes $\mu_{f,-j} - \gamma\Sigma_{-j,-j} w_{f,-j}^{\text{new}} = 0$. We can subtract the first equation from the second, cancelling both $\mu_{f,-j}$ and $\gamma$ to obtain
+\begin{equation}\label{eq:mv_shift}
+  \Delta w_{f,-j} = w_{fj}\,\Sigma_{-j,-j}^{-1}\Sigma_{-j,j}.
+\end{equation}
+The vector $\Sigma_{-j,-j}^{-1}\Sigma_{-j,j}$ is the population slope from regressing target $j$'s return on the returns of surviving stocks $-j$. When there is a single surviving stock $k$, it reduces to $\rho_{jk}\sigma_j/\sigma_k$. At constant prices, a level weight shift $\Delta w_{fk}$ translates into log share growth $\Delta\log q_{fek} \approx a_{fe} + \Delta w_{fk}/w_{fk0}$, so losing target $j$ leaves an unhedged risk gap that pushes the investor toward stocks replicating $j$ ($\beta > 0$ in equation~\eqref{eq:reg}, scaled inversely by $w_{fk0}$). Because dividing by $w_{fk0}$ in log shares could attenuate the slope if funds already hold larger initial weights in correlated stocks, Section~\ref{sec:res_mv} also tests equation~\eqref{eq:mv_shift} directly in level excess dollar trades (where mean-variance predicts a slope of one) and estimates a structural variance-tilted logit specification controlling for $w_{fk0}$.
+
+By contrast, in the logit demand system of \citet{KY19}, portfolio weights take the form $w_{fk} = \exp(\delta_{fk}) / \big(1 + \sum_{m \in S_f} \exp(\delta_{fm})\big)$, where $\delta_{fk}$ collects stock $k$'s price, observable characteristics, and latent demand relative to the outside asset, and $S_f$ is fund $f$'s investment set. Because the ratio of any two surviving weights $w_{fk}/w_{fm} = \exp(\delta_{fk} - \delta_{fm})$ does not depend on anything else in $S_f$ (independence of irrelevant alternatives, IIA), removing target $j$ multiplies every surviving weight by the same scalar. At constant prices, log share growth $\Delta\log q_{fek}$ is identical across all surviving holdings $k$ of fund $f$. The fund-by-deal intercept $a_{fe}$ absorbs that common scaling factor, so logit demand predicts $\beta = 0$ regardless of how closely stock $k$ covaries with $j$.
+
+% =============================================================================
+% SECTION 3: INTENSIVE MARGIN
+% =============================================================================
+\section{Intensive Margin}\label{sec:intensive}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_bins.pdf}
+\caption{\label{fig:bins}{\color{ChadRed}\bfseries Continuing-holdings share changes across correlation bins.}\\
+{\small Surviving continuing positions in the main CRSP active US equity mutual fund sample (2002--2024) are sorted into 20 equal bins by their 60-month pre-announcement return correlation $\rho_{jk}$ with the acquired firm. Points plot deal-level average log split-adjusted share changes from $r_0$ to $r_1$ (in \%, demeaned within each fund-deal) for high-exposure holders ($w_j \ge 1\%$, solid blue circles) and sampled non-holders (hollow black circles), slightly offset horizontally within each bin, with vertical bars indicating 95\% confidence intervals across deals. The red dashed curve plots the smoothed conditional mean of the demeaned log share changes implied by the multivariate mean-variance formula in equation~\eqref{eq:mv_shift} (using three-factor return covariances and flooring implied position ratios at $0.25$ before taking logs) for the same $w_j \ge 1\%$ holders.}}
+\end{figure}
+
+We start by showing the pattern of substitution in the raw data in Figure~\ref{fig:bins}. Within each fund-deal couple, we demean log share growth across the fund's maintained holdings and sort the surviving stocks into 20 equal-sized bins by their 60-month pre-announcement correlation $\rho_{jk}$ with the acquired firm. Because any portfolio-rebalancing effect in equation~\eqref{eq:mv_shift} scales with the lost target stake $w_{fj}$ (and the median holder stake in Table~\ref{tab:summary_stats} is $0.20\%$), we plot bin averages for funds with $w_j \ge 1\%$ so payoff substitution has a clear chance to show up visually, while Table~\ref{tab:main} below uses all holders. Alongside them, we plot non-holders on the same bins to benchmark market-wide trading in stocks that happen to covary with the target before we add stock-by-deal fixed effects in the regressions. 
+
+It is immediately clear that the mean-variance prediction fails spectacularly. The red dashed curve plots the demeaned share changes implied by equation~\eqref{eq:mv_shift}. The counterfactual goes from $-2.6\%$ in the lowest correlation bin to $+2.4\%$ in the highest correlation bin. Under mean-variance, we expect the blue dots to track that line and separate clearly from the non-holder dots. Both predictions fail, as the two groups, holders and non-holders, track each other closely across the 20 bins and slope gently downward with correlation (from $+1.7\%$ in the bottom decile to $-0.4\%$ in the top decile for holders), opposite to the upward mean-variance prediction. With fixed costs, spreading the cash across all stocks might be infeasible. Suppose instead holders diverted all of their cash into the top correlation decile (i.e., the two rightmost bins in Figure~\ref{fig:bins}). Top-decile correlated holdings (bins 19 and 20) make up $20.6\%$ of remaining sampled portfolio weight among $w_j \ge 1\%$ holders (mean $w_j = 1.86\%$; higher than the $15.8\%$ complete-portfolio share in Table~\ref{tab:diversion} and the $9.1\%$ within-deal regression-sample share in Section~\ref{sec:res_mv} because the sampled panel retains all same-SIC2 peers), therefore deploying the entire amount of cash into these stocks would raise top-decile share counts by $+9.0\%$ compared to the remaining 90\% of holdings. This is even more at odds with the data where holders average $-0.4\%$ and non-holders $+0.6\%$. 
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c @{}}
+\toprule
+ & \multicolumn{5}{c}{Dependent variable: $\Delta\log q_{fek}$} \\
+\cmidrule(lr){2-6}
+ & Holders only & \multicolumn{4}{c}{Holders and non-holders} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-6}
+ & (1) & (2) & (3) & (4) & (5) \\
+\midrule
+$\rho_{jk}$ & $-$0.0137\sym{***} &  &  &  &  \\
+ & (0.0030) &  &  &  &  \\[3pt]
+$\text{Holder} \times \rho_{jk}$ &  & $-$0.0005 &  &  &  \\
+ &  & (0.0041) &  &  &  \\[3pt]
+$w_j$ (\%) $\times\ \rho_{jk}$ &  &  & $-$0.0122\sym{***} &  &  \\
+ &  &  & (0.0033) &  &  \\[3pt]
+$w_j$ (\%) $\times\ \rho^{u}_{jk}$ &  &  &  & $-$0.0095\sym{***} &  \\
+ &  &  &  & (0.0028) &  \\[3pt]
+$w_j$ (\%) $\times\ \text{top}_{10\%}$ &  &  &  &  & $-$0.0022 \\
+ &  &  &  &  & (0.0013) \\
+\midrule
+Fund $\times$ deal FE & Yes & Yes & Yes & Yes & Yes \\
+Stock $\times$ deal FE & No & Yes & Yes & Yes & Yes \\
+Observations & 7,464,693 & 11,493,746 & 11,493,746 & 11,493,746 & 11,493,746 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:main}{\color{ChadRed}\bfseries Baseline continuing-holdings regressions.}\\
+{\small Regressions of log split-adjusted share growth $\Delta\log q_{fek}$ from pre-announcement report $r_0$ to post-delisting report $r_1$ on target exposure interacted with pre-announcement 60-month return correlation measures in the main CRSP active US equity mutual fund sample (2002--2024). Column (1) restricts to target holders ($w_{fj} > 0$) with fund-by-deal fixed effects. Columns (2) through (5) include sampled non-holders and add stock-by-deal fixed effects, interacting a holder indicator or continuous pre-deal target weight $w_{fj}$ (in \%) with raw return correlation $\rho_{jk}$, market-model residual return correlation $\rho^u_{jk}$, or an indicator $\text{top}_{10\%}$ for the within-deal top decile of $\rho_{jk}$. Observation counts reflect observations remaining after dropping fixed-effect singletons (7,464,693 of 7,464,828 continuing holder positions in column~1, and 11,493,746 of 13,155,689 pooled continuing positions in columns~2 through~5). Standard errors two-way clustered by deal and fund are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+We then estimate equation~\eqref{eq:reg} in Table~\ref{tab:main}. We start with investors who held the target before in column~(1), where we include only fund-by-deal fixed effects. In this sample we obtain a slightly negative slope of $-0.0137$ on $\rho_{jk}$, at odds with the positive tilt predicted by mean-variance preferences. Without stock-level controls this could arise because of market-wide selling in stocks correlated with the target. This is why, in columns~(2)--(5), we add non-holders and include stock-by-deal fixed effects to remove common stock factors. In column~(2) we obtain a coefficient of $-0.0005$ on $\text{Holder} \times \rho_{jk}$, statistically indistinguishable from zero. We then exploit the fact that hedging incentives scale with the size of previous weight and interact the takeover target weight $w_j$ with $\rho_{jk}$ in column~(3) and obtain $-0.0122$: to interpret this, notice that the coefficient implies that a 1\% weight lowers share growth in a stock with $\rho_{jk} = 0.50$ by roughly 60 basis points relative to an uncorrelated stock. One could object that raw correlations partly reflect common exposure to market movements. Therefore we replace raw correlations with 60-month correlations of CAPM residuals $\rho^u_{jk}$ in column~(4) and still get a negative coefficient of $-0.0095$. Finally, we allow the possibility that substitution is concentrated only in the takeover target's closest peers. In column~(5) we interact $w_j$ with $\text{top}_{10\%}$ and obtain a negative coefficient of $-0.0022$. These results imply that even at the upper bound of the 95\% confidence interval, a fund with a 1\% weight in the takeover target raises shares in top-decile peers by less than 4 basis points relative to its remaining holdings. Moreover, the small negative slopes in columns~(3) through~(5) vanish once we add routine rebalancing controls for initial position weights and interim returns in Appendix Table~\ref{tab:rebal_oriv}, where the slope becomes $-0.0037$ (SE $0.0035$) on $w_j(\%) \times \rho_{jk}$ and $+0.0022$ (SE $0.0013$, an economically small $22$-basis-point tilt per $1\%$ target weight) on $w_j(\%) \times \text{top}_{10\%}$. Across every specification in Table~\ref{tab:main}, continuing holdings reject mean-variance hedging and closely approximate proportional scaling.
+
+For robustness, we run a battery of further checks in Appendix~\ref{ia:int_robust}. In Table~\ref{tab:controls_hetero}, we first tighten the control group by interacting stock-by-deal fixed effects with Lipper style classes so target holders are compared only against peers with the same investment style ($0.0006$ on $w_j \times \text{top}_{10\%}$), add fund-by-stock fixed effects to absorb persistent fund-stock preferences ($-0.0013$), reweight observations by inverse-probability sampling weights ($-0.0043$), restrict to the equal-probability random subsample of up to 60 holdings per fund-deal ($-0.0016$), and interact stock-by-deal fixed effects with pre-deal breadth $N_{f,0}$ bins so sprawling holders are compared strictly against similarly broad non-holders ($0.0004$). We also look at subsamples where losing a single stock leaves the largest unhedged risk gap or narrowest investment menu, and find insignificant and slightly negative slopes on $w_j \times \text{top}_{10\%}$ for sector funds ($-0.0047$), top-tercile concentrated funds ($-0.0009$), and large target stakes of $w_j \ge 2\%$ ($-0.0010$). We also measure complete-portfolio dollar diversion ratios as in \citet{CM21} in Table~\ref{tab:diversion}, asking what fraction of each reinvested takeover dollar goes into a candidate substitute group. Under IIA that fraction should simply match the group's pre-deal share of the portfolio. This is consistent with the data where it tracks pre-deal shares closely across top-decile correlated stocks ($10.2\%$ actual versus $15.8\%$ pre-deal share), same three-digit SIC peers ($11.0\%$ versus $8.2\%$), and stocks in the target's size, book-to-market, momentum, or market-beta quintiles. Finally, to check whether investors substitute within observable industry or characteristic buckets even if they ignore return correlations, Table~\ref{tab:nests} includes indicators for sharing the target's SIC industry and characteristic quintiles jointly alongside $\rho_{jk}$ in equation~\eqref{eq:reg}, and finds coefficients near zero across the board on both continuing share growth and full position exits. No matter how we slice the data, continuing holdings scale proportionally to existing weights.
+
+\subsection{Multivariate mean-variance hedging and elasticity bias}\label{sec:res_mv}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_mv_bins.pdf}
+\caption{\label{fig:mv_bins}{\color{ChadRed}\bfseries Actual excess trades versus multivariate mean-variance predicted trades.}\\
+{\small Continuing positions of high-exposure target holders ($w_{fj} \ge 1\%$ with $20$ to $150$ pre-deal holdings; 4,000 sampled eligible fund-deals and 71,982 non-singleton positions) in the main CRSP active US equity mutual fund sample (2002--2024) are sorted into 20 equal bins by their residualised multivariate mean-variance predicted trade $w_{fj}(\Sigma_{-j,-j}^{-1}\Sigma_{-j,j})_k$ (in basis points of pre-deal fund equity $W_f$), computed using the \citet{LW04} analytical shrinkage covariance matrix over the 60 pre-announcement months. Points plot mean residualised actual excess dollar trades $e_{fek}/W_f$ (in basis points of fund equity) after absorbing fund-by-deal and stock-by-deal fixed effects, with vertical bars indicating 95\% confidence intervals (unclustered within-bin standard errors; deal-clustered standard errors have a median ratio of $0.97$). The red dashed line plots the mean-variance benchmark ($\beta = 1$) and the grey dashed line plots the proportional logit benchmark ($\beta = 0$).}}
+\end{figure}
+
+So far, we have tested substitution one stock pair at a time. But a mean-variance investor should use the entire remaining portfolio jointly to replicate the lost weight. For instance, if two surviving holdings covary closely with each other, the investor should split across them. Therefore, we test equation~\eqref{eq:mv_shift} directly. We focus on takeover target holders ($w_{fj} \ge 1\%$) with 20 to 150 holdings so that each fund's covariance matrix is well behaved over a 60-month window. For every continuing holding $k$, let $\Delta x_{fek} = (q_{fek, r_1} - q_{fek, r_0}) p_{k, r_0}$ be the split-adjusted dollar trade at pre-deal prices. We subtract the uniform scaling of the continuing portfolio to form the excess dollar trade $e_{fek} = \Delta x_{fek} - (\sum_{m \neq j} \Delta x_{fem} / \sum_{m \neq j} x_{fem, r_0})\,x_{fek, r_0}$. We then scale by the pre-deal fund equity $W_f$ to estimate
+\begin{equation}\label{eq:mv_reg}
+  \frac{e_{fek}}{W_f} = a_{fe} + b_{ek} + \beta\,w_{fj}\big(\Sigma_{-j,-j}^{-1}\Sigma_{-j,j}\big)_k + \varepsilon_{fek}.
+\end{equation}
+Mean-variance predicts $\beta = 1$, while logit predicts $\beta = 0$. Figure~\ref{fig:mv_bins} plots actual excess trades against predicted trades computed using the \citet{LW04} shrinkage covariance matrix across 20 equal bins after partialling out fund-by-deal and stock-by-deal fixed effects. Predicted trades run from $-14.2$ to $+14.3$ basis points across the 20 bins, while actual excess trades stay flat between $-1.2$ and $+1.2$ basis points. Estimating equation~\eqref{eq:mv_reg} across a random computational sample of 4,000 eligible fund-deals (71,982 non-singleton positions) gives a slope of $-0.004$ (SE $0.035$) using \citet{LW04} covariance, $0.004$ (SE $0.004$) using the unadjusted 60-month sample covariance matrix (inverted with a small diagonal ridge $10^{-4}\overline{\diag(\Sigma_{-j,-j})}$ when the surviving-holdings count approaches or exceeds the 60-month window, and yielding $-0.012$, SE $0.009$, on the strictly nonsingular subsample of 22,311 positions with surviving count $p_k < T - 5$), and $-0.050$ (SE $0.197$) using a Fama-French three-factor covariance matrix. Adding predetermined initial-weight controls ($w_{fk0}$, $\log w_{fk0}$, and their interactions with $w_{fj}$) leaves all three estimates close to zero ($-0.018$, SE $0.033$ for \citealp{LW04}; $0.003$, SE $0.004$ for sample $\Sigma$; and $-0.155$, SE $0.188$ for three-factor $\Sigma$).
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c @{}}
+\toprule
+ & & \multicolumn{4}{c}{Implied demand properties (375 holder portfolios)} \\
+\cmidrule(lr){3-6}
+Specification & $\phi$ & \shortstack[c]{Own-elasticity\\ratio} & \shortstack[c]{Top-decile\\diversion} & \shortstack[c]{Median\\KY bias} & \shortstack[c]{90th pct.\\KY bias} \\
+ & (1) & (2) & (3) & (4) & (5) \\
+\midrule
+OLS with rebalancing controls & $-$0.37 & 1.000 & 11.0\% & 0.0\% & 0.1\% \\
+ & (1.65) & & & & \\
+Split-sample IV (ORIV) with controls & 18.48 & 0.991 & 12.1\% & 0.8\% & 5.3\% \\
+ & (15.05) & & & & \\
+Split-sample IV (ORIV), no controls & 80.94\sym{***} & 0.964 & 14.0\% & 3.5\% & 19.0\% \\
+ & (15.67) & & & & \\
+\midrule
+Logit benchmark ($\phi = 0$) & 0.00 & 1.000 & 11.0\% & 0.0\% & 0.0\% \\
+Controlled OLS 95\% upper bound & 2.86 & 0.999 & 11.2\% & 0.1\% & 0.9\% \\
+Controlled ORIV 95\% upper bound & 48.15 & 0.978 & 13.1\% & 2.1\% & 12.4\% \\
+Linearised top-decile benchmark & 415 & 0.844 & 18.3\% & 15.3\% & 53.6\% \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:oriv_bias}{\color{ChadRed}\bfseries Variance-tilted logit estimate and implied elasticity bias.}\\
+{\small Column (1) reports the controlled OLS and split-sample IV (ORIV) estimates and benchmarks for the covariance-substitution parameter $\phi$ in equation~\eqref{eq:phi_reg}, using decimal pre-deal target weights $w_{fj}$ and annualised 60-month pre-announcement covariances in the main CRSP active US equity mutual fund sample (13,155,689 pre-singleton observations in OLS on $w_{fj}[\cov(r_k,r_j)-\cov(r_k,r_{p,-j})]$; 11,749,895 in ORIV instrumenting $w_{fj}\cov(r_k,r_j)$ and $w_{fj}\cov(r_k,r_{p,-j})$ separately across 30-month halves). Rebalancing controls include $w_{fk0}$, $\log w_{fk0}$, and interactions of $w_{fj}$ with $w_{fk0}$, $\log w_{fk0}$, $w_{fk0}\cov(r_k, r_{p,-j})$, and stock $k$'s merger-window return (restricting to predetermined controls only gives $\hat\phi = -0.92$, SE $1.66$ in OLS and $12.10$, SE $15.06$ in ORIV). Deal-level Bayesian bootstrap standard deviations (9,999 replications) are in parentheses, and $2.86$ and $48.15$ are the upper bounds of the 95\% confidence intervals. The linearised benchmark ($\phi = 415$) scales $\phi$ to a first-order approximation of full top-decile diversion (implying $18.3\%$ nonlinear top-decile diversion in column~3). Columns (2) through (5) evaluate the perturbed-logit Jacobian $\partial w_f / \partial \mu_f' = \lambda(I + \phi G_f \Sigma)^{-1} G_f$ across 375 sampled target-holder portfolios (with outside cash share $w_{f0} = 2\%$) using annualised three-factor covariances, reporting the median ratio of true to logit own-price elasticity holding $\lambda$ fixed (column~2), the median implied share of displaced target dollars diverted into the top correlation decile (column~3), and the median and 90th-percentile cross-sectional omitted-variable bias $|\hat\varepsilon^{\text{KY}}_j - \varepsilon^{\text{true}}_j| / |\hat\varepsilon^{\text{KY}}_j|$ when $\phi = 0$ is imposed in estimation following \citet{FFN26} (columns~4 and~5). Additional OLS and ORIV specifications appear in Appendix Table~\ref{tab:rebal_oriv}.}}
+\end{table}
+
+We also explore the possibility that investors follow a variance-tilted logit demand system, where they blend both demand models. We allow for the model $\log(w_{fk}/w_{f0}) = \delta_{fk} - \allowbreak \phi(\Sigma w_f)_k$, where $\phi \ge 0$ controls how strongly covariance affects weight selections. Setting $\phi = 0$ gives standard \citet{KY19} logit demand, while letting $\phi \to \infty$ recovers mean-variance. Losing target $j$ and scaling up the remaining portfolio shifts stock $k$'s covariance with the fund by $-w_{fj}[\cov(r_k, r_j) - \allowbreak \cov(r_k, r_{p,-j})]$ to first order, where $r_{p,-j}$ is the return on fund $f$'s continuing holdings excluding $j$. Therefore we estimate
+\begin{equation}\label{eq:phi_reg}
+  \Delta\log q_{fek} = a_{fe} + b_{ek} + \phi\,w_{fj}\big[\cov(r_k, r_j) - \cov(r_k, r_{p,-j})\big] + \gamma' X_{fek} + \varepsilon_{fek},
+\end{equation}
+where $X_{fek}$ controls for stock $k$'s initial weight and log weight alongside its variance contribution and window return (interacted with $w_{fj}$) so ordinary trimming of positions that have drifted toward high weights does not confound $\phi$. We report in Table~\ref{tab:oriv_bias} a coefficient of $\hat\phi = -0.37$ (SE $1.65$), statistically indistinguishable from zero, with a 95\% confidence upper bound of $\phi = 2.86$; dropping the contemporaneous merger-window return interaction to use strictly predetermined controls yields virtually identical estimates ($\hat\phi = -0.92$, SE $1.66$ in OLS, and $\hat\phi = 12.10$, SE $15.06$ in split-sample ORIV in Appendix Table~\ref{tab:rebal_oriv}, where ORIV instruments $w_{fj}\cov(r_k, r_j)$ and $w_{fj}\cov(r_k, r_{p,-j})$ separately across 30-month halves). We can also use the top-decile full-diversion counterfactual from Figure~\ref{fig:bins} to express the scale of $\phi$ in units of portfolio weights. Stocks in the top decile in terms of correlation account for $9.1\%$ of remaining continuing-portfolio weights in the regression sample and have an annualised covariance gap $\cov(r_k, r_j) - \allowbreak \cov(r_k, r_{p,-j})$ that is $0.0265$ higher than the remaining 90\% of holdings. Under a first-order linear approximation, putting all displaced cash into these stocks ($1/0.0910 \approx 11.0$ per unit of $w_{fj}$) corresponds to $\phi \approx 11.0 / 0.0265 = 415$ (in the exact nonlinear system evaluated in Table~\ref{tab:oriv_bias}, shifting weight into correlated stocks endogenously raises their covariance $(\Sigma w_f)_k$ via $(I + \phi G_f\Sigma)^{-1}$, limiting the increase in top-decile diversion from $11.0\%$ to $18.3\%$ at $\phi = 415$, far below the $100\%$ linearised target).
+
+Notice that the estimate for $\phi$ pins down how much bias IIA introduces when researchers estimate equity demand elasticities. \citet{FFN26} point out that if investors substitute across stocks based on payoff covariances ($\phi > 0$), imposing $\phi = 0$ as in \citet{KY19} both misstates the post-estimation demand Jacobian $\partial w_f / \partial \mu_f' = \lambda(I + \phi G_f \Sigma)^{-1} G_f$, where $G_f = \diag(w_f) - w_f w_f'$ (derived in Appendix~\ref{app:bench}), and biases cross-sectional estimates of $\lambda$ because omitted portfolio covariance $-\phi(\Sigma w_f)_k$ covaries with prices. In columns~(2) through~(5) of Table~\ref{tab:oriv_bias}, we evaluate both channels across 375 sampled target-holder portfolios (setting the outside cash share to $w_{f0} = 2\%$) with annualised three-factor covariances, reporting the Jacobian own-elasticity ratio holding $\lambda$ fixed in column~(2) and the \citet{FFN26} omitted-variable relative bias $|\hat\varepsilon^{\text{KY}}_j - \varepsilon^{\text{true}}_j| / |\hat\varepsilon^{\text{KY}}_j|$ in columns~(4) and~(5). At our controlled OLS estimate of $\hat\phi = -0.37$, the median bias is $0.0\%$ ($0.1\%$ at the 90th percentile), and at its 95\% confidence upper bound ($\phi = 2.86$) it is $0.1\%$ ($0.9\%$ at the 90th percentile); under controlled split-sample IV ($\hat\phi = 18.48$, 95\% upper bound $48.15$), the median bias is $0.8\%$ ($2.1\%$ at the upper bound, $12.4\%$ at the 90th percentile). Compared to the linearised benchmark of $\phi = 415$ where we would have a median bias of $15.3\%$ ($53.6\%$ at the 90th percentile). We conclude that investors do mostly behave as if they had logit demand at the intensive margin, and the bias in elasticity generated by disregarding covariance adjustments is quite small.
+
+\subsection{A covariance-free test}\label{sec:res_covfree}
+
+So far we have relied on estimated covariances to study substitution. One could object that fund managers hedge with forward-looking covariance forecasts that historical returns miss. We therefore rely on a test that does not require us to compute any covariance. Consider a given deal $e$ and surviving stock $k$, and compare two target holders ($w_{fj} \ge 0.5\%$) both maintaining stock $k$ between $r_0$ and $r_1$. Fund A starts with a larger pre-deal portfolio share $v_{fk} = x_{fek, r_0} / \sum_m x_{fem, r_0}$ in stock $k$ than Fund B. Let $\Delta w_{fek} = (q_{fek, r_1} - q_{fek, r_0}) p_{k, r_0} / W_f$ denote fund $f$'s constant-price dollar trade in stock $k$ scaled by pre-deal fund equity $W_f$. Across continuing positions in funds with $N_f \ge 10$ holdings, we estimate
+\begin{equation}\label{eq:covfree}
+  \Delta w_{fek} = a_{fe} + \alpha_{ek} + \gamma_{ek}\,w_{fj} + \beta\,w_{fj}\,v_{fk} + \delta' X_{fek} + \varepsilon_{fek},
+\end{equation}
+where $a_{fe}$ is a fund-by-deal fixed effect and $X_{fek}$ controls for $v_{fk}$ and merger-adjusted fund flow interacted with $v_{fk}$. Why is \eqref{eq:covfree} useful? Suppose managers choose trades based on some unmeasured hedge between target $j$ and stock $k$. The key point is that, as in equation~\eqref{eq:mv_shift}, the optimal trade in stock $k$ scales with $w_{fj}$ times how closely $k$ replicates $j$, regardless of how much of stock $k$ the fund happened to hold initially. When we include both a stock-by-deal fixed effect $\alpha_{ek}$ and an unrestricted stock-by-deal slope $\gamma_{ek} w_{fj}$ alongside $a_{fe}$, we absorb any common stock-pair hedge between $j$ and $k$ as well as uniform fund-deal trading. Hedging (or equal splitting across names) predicts $\beta = 0$. On the other hand, under proportional scaling, a fund diverts more cash into stock $k$ whenever stock $k$ already has a larger weight, predicting $\beta > 0$ (equal to the continuing-holdings reinvestment share per pre-deal dollar).
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c @{}}
+\toprule
+ & \multicolumn{3}{c}{Dependent variable: $\Delta w_{fek}$} \\
+\cmidrule(lr){2-4}
+ & (1) & (2) & (3) \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Panel A: Baseline linear $v_{fk}$ control ($r_0$ to $r_1$, pre-deal portfolio share $v_{fk}$)}} \\[2pt]
+$w_{fj}\,v_{fk}$ & 0.742\sym{***} & 0.976\sym{**} & 1.794\sym{***} \\
+ & (0.194) & (0.388) & (0.454) \\[2pt]
+$\text{flow}_{fe}\,v_{fk}$ & 0.259\sym{***} & 0.271\sym{***} & 0.279\sym{***} \\
+ & (0.011) & (0.014) & (0.018) \\[4pt]
+\multicolumn{4}{@{}l}{\textit{Panel B: Nonlinear size controls, continuing-share scaling, and pre-announcement placebo}} \\[2pt]
+$w_{fj}\,v_{fk}$ (adding $\log v_{fk}$, $r_0$ to $r_1$) & 0.422\sym{**} & 0.471 & 1.296\sym{***} \\
+ & (0.190) & (0.411) & (0.500) \\[2pt]
+$w_{fj}\,v^{\text{cont}}_{fk}$ ($\sum_{k \in \text{cont}} v^{\text{cont}}_{fk} = 1$, size \& breadth controls, $r_0$ to $r_1$) & 0.564\sym{***} & 0.398\sym{*} & 0.859\sym{**} \\
+ & (0.122) & (0.222) & (0.334) \\[2pt]
+Pre-announcement placebo ($r_{\text{prev}}$ to $r_0$, $w_{fj}\,v^{\text{cont}}_{fk}$ + controls) & 0.330\sym{***} & 0.015 & 0.206 \\
+ & (0.070) & (0.127) & (0.225) \\
+\midrule
+Fund $\times$ deal FE ($a_{fe}$) & Yes & Yes & Yes \\
+Stock $\times$ deal FE ($\alpha_{ek}$) & Yes & Yes & No \\
+Stock $\times$ deal $\times\ w_{fj}$ slopes ($\gamma_{ek}$) & No & Yes & No \\
+Lipper style $\times$ stock $\times$ deal FE ($\alpha_{ekl}$) and $w_{fj}$ slopes ($\gamma_{ekl}$) & No & No & Yes \\
+Observations ($r_0$ to $r_1$) & 2,638,316 & 2,109,084 & 1,259,744 \\
+Observations ($r_{\text{prev}}$ to $r_0$ placebo) & 3,059,449 & 2,478,793 & 1,473,297 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:covfree}{\color{ChadRed}\bfseries Covariance-free test of proportional position scaling.}\\
+{\small Regressions of constant-price dollar trades $\Delta w_{fek} = (q_{fek, r_1} - q_{fek, r_0}) p_{k, r_0} / W_f$ on pre-deal target weight $w_{fj}$ interacted with stock $k$'s initial portfolio share $v_{fk}$ in equation~\eqref{eq:covfree}, estimated across continuing holdings ($q_{fek, r_0} > 0$ and $q_{fek, r_1} > 0$) of high-exposure target holders ($w_{fj} \ge 0.5\%$ and $N_f \ge 10$) in the main CRSP active US equity mutual fund sample (2002--2024). Panel A includes fund-by-deal fixed effects ($a_{fe}$) and controls for linear $v_{fk}$ and merger-adjusted fund flow interacted with $v_{fk}$ (reported in the second row). Panel B adds $\log v_{fk}$ to the predetermined share $v_{fk}$ (row~1), normalises $v^{\text{cont}}_{fk}$ over continuing holdings ($\sum_{k \in \text{cont}} v^{\text{cont}}_{fk} = 1$) while controlling for $\log v^{\text{cont}}_{fk}$, $(N^{\text{cont}}_{fe})^{-1} v^{\text{cont}}_{fk}$, and $(N^{\text{cont}}_{fe})^{-1}\log v^{\text{cont}}_{fk}$ (row~2), and estimates the same continuing-share specification in the pre-announcement placebo window from $r_{\text{prev}}$ to $r_0$ (row~3, omitting the merger-window flow interaction). Column (1) includes stock-by-deal fixed effects. Column (2) adds unrestricted stock-by-deal slopes on $w_{fj}$ (requiring at least three funds per stock-deal cell). Column (3) interacts both the stock-by-deal intercepts and the $w_{fj}$ slopes with Lipper objective classes (requiring at least three funds per style-stock-deal cell). Standard errors two-way clustered by deal and fund are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+We estimate equation~\eqref{eq:covfree} in Table~\ref{tab:covfree}. Under pure proportional reinvestment of takeover proceeds, $\beta$ should match the continuing-holdings reinvestment share ($\approx 0.35$ per pre-deal dollar in Section~\ref{sec:extensive}, or $\approx 0.26$ per gross delisting payout dollar), similar in magnitude to the investor-inflow scaling slope on $\text{flow}_{fe}\,v_{fk}$ ($0.259$ to $0.279$ across Panel~A). In Panel~A, controlling only for linear $v_{fk}$ yields larger point estimates of $0.742$ with stock-by-deal fixed effects in column~(1), $0.976$ when adding unrestricted stock-by-deal slopes $\gamma_{ek} w_{fj}$ in column~(2), and $1.794$ (SE $0.454$) when interacting both intercepts and $w_{fj}$ slopes with Lipper style classes in column~(3). Because funds routinely trim unusually large positions nonlinearly, omitting nonlinear size controls inflates the slope on $w_{fj} v_{fk}$ among high-stake holders. Panel~B addresses this directly. Adding $\log v_{fk}$ to the predetermined pre-deal share brings $\hat\beta$ down to $0.422$ (SE $0.190$) in column~(1) and $0.471$ (SE $0.411$) in column~(2) ($1.296$, SE $0.500$ in column~3), while normalising $v^{\text{cont}}_{fk}$ to sum to one across continuing holdings alongside $\log v^{\text{cont}}_{fk}$ and continuing-breadth interactions yields $0.564$ (SE $0.122$) in column~(1), $0.398$ (SE $0.222$) in column~(2), and $0.859$ (SE $0.334$) in column~(3). In the pre-announcement placebo window ($r_{\text{prev}}$ to $r_0$), column~(1) still detects a $+0.330$ (SE $0.070$) pre-existing trimming differential before the merger is announced (implying a $+0.234$ merger-window increase above placebo, or $+0.425$, SE $0.267$, in within-position post-minus-pre differences with stock-by-deal $w_{fj}$ slopes), whereas once stock-by-deal $w_{fj}$ slopes enter in column~(2) the pre-announcement placebo drops to $0.015$ (SE $0.127$; $0.206$, SE $0.225$ in column~3). Because pre-deal target weights $w_{fj}$ covary inversely with pre-deal holding counts $N_{f,0}$ within a holder-only sample (so adding predetermined $N_{f,0}^{-1} v_{fk}$ absorbs $w_{fj} v_{fk}$ to $-0.109$, SE $0.475$, in column~2), we interpret Table~\ref{tab:covfree} as model-free corroborating evidence alongside our main covariance tests, subject to cross-fund heterogeneity in routine position trimming.
+
+\subsection{Beyond mean-variance: expected utility and ICAPM}\label{sec:res_eu}
+
+We now focus on models other than mean-variance. If the investor maximises expected utility over final wealth $\E[u(W')]$, \citet{FFN26} show that differentiating the first-order condition $\E[u'(W') R_k] = 0$ (where $R_k$ and $R_\ell$ denote excess returns) with respect to the disappearing weight $w_{fj}$ yields (see Appendix~\ref{app:bench})
+\[
+  \sum_{\ell \neq j} \E\big[-u''(W')\,R_k R_\ell\big]\,\Delta w_{f\ell} = \E\big[-u''(W')\,R_k R_j\big]\,w_{fj}.
+\]
+The curvature of marginal utility $-u''(W')$ grows when aggregate wealth is low, therefore two stocks are substitutes when their payoffs overlap in bad states of the world. With CRRA utility over market wealth, month $t$ receives weight proportional to $(1 + R_{m,t})^{-(\gamma + 1)}$, where $R_{m,t}$ is the market return. Another possibility is that investors hedge innovations in macroeconomic state variables that shift future investment opportunities, as in the intertemporal CAPM of \citet{Mer73}.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c c c @{}}
+\toprule
+ & \multicolumn{7}{c}{Dependent variable: $\Delta\log q_{fek}$} \\
+\cmidrule(lr){2-8}
+ & \shortstack[c]{Physical\\$\rho_{jk}$} & \shortstack[c]{Down-\\market} & \shortstack[c]{CRRA\\$\gamma = 5$} & \shortstack[c]{CRRA\\$\gamma = 10$} & \shortstack[c]{AD 5-state\\profile} & \shortstack[c]{Joint\\crash} & \shortstack[c]{Merton\\ICAPM} \\
+ & (1) & (2) & (3) & (4) & (5) & (6) & (7) \\
+\midrule
+$w_j$ (\%) $\times\ S_{jk}$ (std.) & $-$0.0019\sym{***} & $-$0.0016\sym{***} & $-$0.0022\sym{***} & $-$0.0022\sym{***} & $-$0.0004 & $-$0.0017\sym{***} & $-$0.0015\sym{**} \\
+ & (0.0005) & (0.0005) & (0.0005) & (0.0005) & (0.0005) & (0.0005) & (0.0006) \\
+\midrule
+Fund $\times$ deal FE & Yes & Yes & Yes & Yes & Yes & Yes & Yes \\
+Stock $\times$ deal FE & Yes & Yes & Yes & Yes & Yes & Yes & Yes \\
+Observations & 11,493,746 & 11,493,746 & 11,493,746 & 11,493,746 & 11,493,746 & 11,493,746 & 10,259,526 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:alt_eu}{\color{ChadRed}\bfseries Expected-utility bad-state overlap and ICAPM hedging tests.}\\
+{\small Regressions of log split-adjusted continuing share growth $\Delta\log q_{fek}$ from $r_0$ to $r_1$ on pre-deal target weight $w_{fj}$ (in \%) interacted with standardised 60-month pre-announcement similarity measures $S_{jk}$ (mean zero and unit standard deviation within each deal) in the main CRSP active US equity mutual fund sample (2002--2024). Column (1) uses unweighted return correlation $\rho_{jk}$. Column (2) restricts the correlation to the bottom third of CRSP value-weighted market-return months. Columns (3) and (4) weight monthly returns by CRRA state prices $(1 + R_{m,t})^{-(\gamma + 1)}$ for $\gamma = 5$ and $\gamma = 10$. Column (5) correlates mean returns across five market-return quintiles weighted by $\gamma = 5$ state masses. Column (6) uses the share of target $j$'s five worst months in which stock $k$ also lands in its own five worst months. Column (7) uses the ICAPM covariance $\beta_{j,\text{mac}}'\Omega_{\text{mac}}\beta_{k,\text{mac}}$ across monthly innovations in the 10-year Treasury yield, the 10Y$-$3M term spread, the Baa$-$Aaa credit spread, and log VIX. Standard errors two-way clustered by deal and fund are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+We test both possibilities and report the results in Table~\ref{tab:alt_eu} where we re-estimate equation~\eqref{eq:reg} across alternative 60-month pre-announcement similarity measures $S_{jk}$ that are consistent with expected utility and ICAPM. We standardise each measure within each deal so coefficients are comparable across columns (Appendix Table~\ref{tab:badstate_defs} gives exact definitions and shows that within-deal rank correlations with physical $\rho_{jk}$ run from $0.34$ to $0.97$). Column~(1) shows the standardised physical return correlation $\rho_{jk}$ as a benchmark. In this case we get a coefficient of $-0.0019$ which we use as reference point for the other coefficients. In column~(2), we restrict the correlation to the worst third of market-return months and get a coefficient of $-0.0016$. In columns~(3) and~(4) we follow \cite{FFN26} and weight each month by CRRA state prices $(1 + R_{m,t})^{-(\gamma + 1)}$: in this case we get a coefficient of $-0.0022$ for both $\gamma = 5$ and $\gamma = 10$. In column~(5) we correlate average payoffs across five market-return quintiles under CRRA ($\gamma = 5$) weights and obtain a coefficient of $-0.0004$. In column~(6), we measure tail comovement directly from the share of target $j$'s five worst months in which stock $k$ also lands in its own five worst months, and we get a coefficient of $-0.0017$. Finally, in column~(7) we use Merton ICAPM hedging covariance across monthly changes in the 10-year Treasury yield, the term spread, the Baa-minus-Aaa credit spread, and log VIX: even in this case the slope is $-0.0015$. Across all seven specifications, a one-standard-deviation rise in bad-state or macro hedging similarity leads to a diversion of at most $22$ basis points in the negative direction per percentage point of $w_{fj}$. This is inconsistent with a sizeable role for hedging in asset substitution.
+
+We test in Appendix~\ref{ia:shocks} (Table~\ref{tab:alt_substitutes}) other measures of close substitution. First, near-twin stock pairs with $\rho_{jk} \ge 0.70$ give us an estimate of $-0.0018$. Then, when we match stocks by a cosine score across six firm characteristics we get an estimate of $-0.0012$. When we match by MSCI industry-adjusted ESG ratings we get $-0.0016$. We also look at cash deals where the acquirer is a publicly listed US firm that absorbs the target's operating assets; in these cases one would expect investors to increase their holdings of the acquirer but we find that investors put an excess share of $-0.0024$ of their cash into the acquirer's stock. 
+
+\subsection{Inertia, benchmarking, and other investment universe shocks}\label{sec:res_sticky}
+
+Mutual fund portfolios display significant inertia. In our sample $28.2\%$ of continuing holdings remain within $1\%$ of their pre-deal share count ($|\Delta\log q_{fek}| \le 0.01$) between $r_0$ and $r_1$ ($31.6\%$ among target takeover holders). If funds leave positions untouched over a six-month period, substitution could be biased towards zero.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c @{}}
+\toprule
+ & \multicolumn{2}{c}{All pre-deal positions} & \multicolumn{2}{c}{Traded positions only} & High turnover \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}
+ & Buy $>1\%$ & Sell or exit & $\Delta\log q_{fek}$ & $\Delta\log q_{fek}$ & $\Delta\log q_{fek}$ \\
+ & (1) & (2) & (3) & (4) & (5) \\
+\midrule
+$w_j$ (\%) $\times\ \rho_{jk}$ & $-$0.0027 & $-$0.0021 & $-$0.0132\sym{***} &  & $-$0.0276\sym{***} \\
+ & (0.0027) & (0.0028) & (0.0045) &  & (0.0103) \\[3pt]
+$w_j$ (\%) $\times\ \text{top}_{10\%}$ &  &  &  & $-$0.0027 &  \\
+ &  &  &  & (0.0018) &  \\
+\midrule
+Fund $\times$ deal FE & Yes & Yes & Yes & Yes & Yes \\
+Stock $\times$ deal FE & Yes & Yes & Yes & Yes & Yes \\
+Observations & 14,834,063 & 14,834,063 & 7,901,465 & 7,901,465 & 1,894,245 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:sticky}{\color{ChadRed}\bfseries Portfolio inertia, actively traded positions, and high-turnover funds.}\\
+{\small Regressions testing whether inactive holdings attenuate continuing-holdings substitution in the main CRSP active US equity mutual fund sample (2002--2024). Columns (1) and (2) include all pre-deal holdings (including full exits) and replace $\Delta\log q_{fek}$ with indicators for buying more than $1\%$ ($q_{fek, r_1}/q_{fek, r_0} > 1.01$) or selling more than $1\%$ or exiting completely ($q_{fek, r_1}/q_{fek, r_0} < 0.99$ or $q_{fek, r_1} = 0$). Columns (3) and (4) restrict to continuing positions with $|\Delta\log q_{fek}| > 0.01$. Column (5) restricts to funds in the top tercile of annual portfolio turnover ($\ge 77\%$ per year). Standard errors two-way clustered by deal and fund are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+We test for inertia, and report the results in Table~\ref{tab:sticky}, in three different ways. We start by replacing $\Delta\log q_{fek}$ with an indicator for buying more than $1\%$ (sample mean $28.5\%$) or an indicator for selling more than $1\%$ or exiting completely (sample mean $49.1\%$) in columns~(1) and~(2). These two indicators measure investors' propensity to trade. Neither measure varies significantly with correlation, as we get an insignificant slope on $w_j(\%) \times \rho_{jk}$ of $-0.0027$ for buying in column~(1) and $-0.0021$ for selling or exiting in column~(2). Hence investors are not more likely to trade, either buy or sell, based on the correlation between the departing and the existing stocks. Next, in columns~(3) and~(4), we drop all untraded continuing positions and re-estimate equation~\eqref{eq:reg} strictly on the $7.90$ million continuing holdings with $|\Delta\log q_{fek}| > 1\%$. Conditional on trading, we obtain a negative slope of $-0.0132$ on $w_j(\%) \times \rho_{jk}$ in column~(3) (about $-66$ basis points at $\rho_{jk} = 0.50$ for a $1\%$ weight) and an insignificant $-0.0027$ on $w_j(\%) \times \text{top}_{10\%}$ in column~(4), matching our full-sample estimates in Table~\ref{tab:main}. Because conditioning on $|\Delta\log q_{fek}| > 1\%$ at the position level truncates a post-treatment outcome, column~(5) instead restricts at the fund level using predetermined annual portfolio turnover ($\ge 77\%$ per year) and obtains a negative coefficient of $-0.0276$ on $w_j(\%) \times \rho_{jk}$, or $-1.4$ percentage points at $\rho_{jk} = 0.50$, opposite to the positive slope predicted by hedging.
+
+We examine two further confounders in Appendix~\ref{ia:shocks}: benchmarking and other investment universe shocks. First, managers who minimise tracking error relative to a benchmark index with weight $b_j$ in target $j$ hedge only their active weight $w_{fj} - b_j$ once $j$ leaves both the portfolio and the benchmark portfolio. In practice, acquired firms are small (median CRSP market-cap weight $0.0014\%$), so leave-one-out Lipper peer benchmark weights average $0.066\%$ among target holders. When we regress $\Delta\log q_{fek}$ directly on active weight $(w_j - b_j)(\%) \times \rho_{jk}$ in Appendix Table~\ref{tab:bench}, we obtain a coefficient of $-0.0115$. When we include $w_{fj}$ and $b_j$ separately we obtain a coefficient of $-0.0113$ ($-0.0019$ on $\text{top}_{10\%}$). Second, in Appendix Table~\ref{tab:other_events} we analyse other investment universe shocks by looking at 524 IPO buys, 2,316 voluntary full exits of positions with $w_j \ge 0.5\%$, and 391 S\&P 500 index additions in CRSP active mutual funds. Both new additions and voluntary exits give coefficients on $w_j(\%) \times \text{top}_{10\%}$ near zero ($-0.0041$ around IPO purchases, $0.0003$ around voluntary exits, and $-0.0005$ around S\&P 500 additions).
+
+% =============================================================================
+% SECTION 4: EXTENSIVE MARGIN
+% =============================================================================
+\section{Extensive Margin}\label{sec:extensive}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_cash_deployment.pdf}
+\caption{\label{fig:cash_deployment}{\color{ChadRed}\bfseries Deployment of takeover cash versus investor inflows.}\\
+{\small Estimates of $\beta^m_1$ (cash from takeovers, blue circles) and $\beta^m_2$ (merger-adjusted investor inflows, red squares) from equation~\eqref{eq:cash_decomp}, expressed in cents per dollar received across 220,927 fund-deal observations ($N_{f,0} \ge 10$) in the main CRSP active US equity mutual fund sample (2002--2024). All four margins are measured at constant pre-deal ($r_0$) prices, include deal and fund fixed effects alongside controls for $N_{f,0}$, $\log N_{f,0}$, and reporting-window length, and sum identically to 100 cents per dollar received. Horizontal bars indicate 95\% confidence intervals from standard errors two-way clustered by deal and fund.}}
+\end{figure}
+
+So far we have analysed how investors deploy their cash at the intensive margin. Because not all cash windfalls stay in existing holdings, we first decompose how funds allocate takeover proceeds across four mutually exclusive and exhaustive margins between $r_0$ and $r_1$. For each fund-deal observation $(f, e)$ and non-target stock $k \neq j$, let $\Delta x_{fek} = (q_{fek, r_1} - q_{fek, r_0}) p_{k, r_0}$ denote split-adjusted dollar trading at constant pre-deal ($r_0$) prices. Summing across newly initiated stocks ($m = \text{new}$, $q_{fek, r_0} = 0$ and $q_{fek, r_1} > 0$), continuing holdings ($m = \text{existing}$, $q_{fek, r_0} > 0$ and $q_{fek, r_1} > 0$), and full exits of other pre-deal holdings ($m = \text{fewer exits}$, where $\Delta x^{\text{fewer exits}}_{fe} = -\sum_{k \in \text{exits}} q_{fek, r_0} p_{k, r_0} \le 0$ so a positive regression slope means smaller gross liquidations), total constant-$r_0$-price non-target equity deployment is $\Delta x^{\text{eq}}_{fe} = \Delta x^{\text{new}}_{fe} + \Delta x^{\text{existing}}_{fe} + \Delta x^{\text{fewer exits}}_{fe}$. Defining unspent proceeds retained in cash as the algebraic constant-price budget residual ($\Delta x^{\text{cash}}_{fe}/W_f \equiv w_{fj} + \text{flow}_{fe} - \Delta x^{\text{eq}}_{fe}/W_f$, so the four linear slopes sum identically to one per dollar of $w_{fj}$ and $\text{flow}_{fe}$ without interim dividends, fees, or price drift breaking additivity), we scale by pre-deal equity $W_f$ with deal and fund fixed effects and controls $X_{fe}$ ($N_{f,0}$, $\log N_{f,0}$, and reporting-window length) to estimate
+\begin{equation}\label{eq:cash_decomp}
+  \frac{\Delta x^m_{fe}}{W_f} = a_e + c_f + \beta^m_1\,w_{fj} + \beta^m_2\,\text{flow}_{fe} + \delta^m{}' X_{fe} + \varepsilon^m_{fe}.
+\end{equation}
+We also compare how investors allocate cash from a disappearing stock with the way they deploy merger-adjusted investor inflows ($\text{flow}_{fe}$). Figure~\ref{fig:cash_deployment} plots $\hat\beta^m_1$ and $\hat\beta^m_2$ in cents per pre-deal dollar of target value or inflow dollar. When a fund receives \$1 of investor inflows, $58.8$ cents scale up existing positions, $20.4$ cents buy new stocks, $2.7$ cents go toward fewer exits of other holdings, and $18.1$ cents stay in cash ($81.9$ cents redeployed into equities, of which $28.2\%$ goes to the extensive margin). Per pre-deal dollar of target value, $99.6$ cents enter equities ($0.4$ cents left in cash), with $64.8$ cents deployed at the extensive margin ($46.0$ cents into buying new stocks and $18.9$ cents into fewer exits of other stocks; components reflect one-decimal rounding) and $34.8$ cents scaling up continuing holdings. Adding a discrete target-holder indicator $\1\{w_{fj} > 0\}$ alongside continuous $w_{fj}$ separates the discrete slot jump from continuous windfall scaling, as avoided exits jump discretely by $+35$ basis points of fund equity on $\1\{w_{fj} > 0\}$ (SE $8$ bp) while their continuous slope on $w_{fj}$ drops to an insignificant $0.059$ (SE $0.056$), whereas new-buy spending loads on both the discrete slot opening ($+24$ bp, SE $9$ bp) and continuous $w_{fj}$ ($0.370$, SE $0.069$; $0.504$, SE $0.102$ among holders). Because $w_{fj}$ values the target at pre-announcement ($r_0$) prices while realised cash proceeds include the takeover premium, we also re-estimate equation~\eqref{eq:cash_decomp} replacing $w_{fj}$ with realised delisting cash proceeds $w^{\text{cash}}_{fj} = w_{fj}(p^{\text{delist}}_j / p_{j, r_0})$ from CRSP delisting payouts (median gross multiplier $1.347$, an implied premium of $34.7\%$). Per realised takeover cash dollar, constant-$r_0$-price equity trades equal $74.6$ cents ($33.7$ cents into new buys, $26.3$ cents into existing holdings, and $14.6$ cents into fewer exits) with $25.4$ cents in the constant-price residual (which absorbs both uninvested cash and any interim market appreciation between $r_0$ and execution dates when shares bought at post-close prices are valued at $r_0$ prices), close to the $81.9$-cent equity deployment rate for inflows. Crucially, the split within equities is nearly invariant to the takeover premium, with $64.8\%$ of redeployed equity dollars going to the extensive margin per realised cash dollar ($65.1\%$ per pre-deal dollar) for takeovers compared with $28.2\%$ for inflows. Whereas outside inflows mostly scale up existing positions, losing a stock pushes nearly two-thirds of equity redeployment onto the entry and exit margins.
+
+\subsection{Factors vs style}\label{sec:ext_factors}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_margins_placebo.pdf}
+\caption{\label{fig:margins_placebo}{\color{ChadRed}\bfseries Apparent factor restoration and non-risk placebo tests.}\\
+{\small Estimates of the exposure-restoration slope $\theta^z$ in equation~\eqref{eq:factor_reg} across fund-deal observations in the main CRSP active US equity mutual fund sample (2002--2024). Panel A estimates $\theta^z_m$ separately for newly initiated stocks (blue circles) and continuing holdings (red triangles) across Fama-French three-factor betas and CRSP characteristic quintiles. Panel B estimates total portfolio $\theta^z$ across the three Fama-French factor betas (blue circles) and four non-risk placebos (red squares): idiosyncratic return volatility, log nominal share price, firm age, and a pure 50/50 random coin-flip indicator assigned independently across stocks (vertical red dashed line at $0.30$). Horizontal bars indicate 95\% confidence intervals.}}
+\end{figure}
+
+Since two-thirds of equity redeployment operates at the extensive margin, we next check whether funds use new stock purchases to restore the factor or characteristic exposures lost when stock $j$ disappears. When stock $j$ leaves the portfolio, fund $f$'s exposure to any stock attribute $z$ shifts mechanically by $-w_{fj}(z_j - z_{f,-j})$, where $z_{f,-j}$ is the pre-deal value-weighted average of $z$ across the fund's remaining non-target holdings. Across all non-target positions $k \neq j$ (where $x_{fek, r_0} = 0$ and hence $e_{fek} = \Delta x_{fek}$ for new initiations, while $\sum_{k \neq j} e_{fek} = 0$ across the combined non-target portfolio), we centre characteristics around $z_{f,-j}$ so non-zero attribute means do not load mechanically on dollar purchase volume, and for each margin $m$ we estimate
+\begin{equation}\label{eq:factor_reg}
+  \sum_{k \in m} \frac{e_{fek}}{W_f}\,\big(z_k - z_{f,-j}\big) = a_e + \theta^z_m\,w_{fj}\big(z_j - z_{f,-j}\big) + \varepsilon_{fe}.
+\end{equation}
+If $\theta^z_m = 1$, trades on margin $m$ completely close the lost exposure gap, whereas $\theta^z_m = 0$ means zero restoration. Panel~A of Figure~\ref{fig:margins_placebo} plots $\hat\theta^z_m$ separately for continuing holdings and new stock initiations. Scaling up existing holdings closes almost none of the gap ($0.03$ on market beta, $0.03$ on value beta, and $0.01$ on size beta), matching the results in Section~\ref{sec:intensive}, whereas new stock purchases appear to close $31\%$ to $55\%$ of the lost gap across market, value, and size betas as well as book-to-market, profitability, and momentum quintiles (Appendix Tables~\ref{tab:exposure_13f} and~\ref{tab:exposure_types} report similar $0.22$ to $0.44$ total factor slopes across CRSP mutual funds and Form 13F institutions, alongside zero restoration of target-specific residual payoff comovement $\zeta^{\text{res}}$).
+
+One might conclude from Panel~A that funds engage in factor hedging at the extensive margin, yet equation~\eqref{eq:factor_reg} contains mechanical mean reversion whenever funds open new positions. Suppose we label half of the stocks in the market Red ($z_k = 1$) and the other half Blue ($z_k = 0$), and suppose the colour of a stock is irrelevant for the manager. Now let a Red stock delist for cash, and compare two funds, A and B, both with a weight of $1\%$. Suppose Fund A started by chance with $40\%$ Red stocks in its remaining portfolio, while Fund B started with $60\%$ Red stocks, so Fund A's lost Red gap is larger ($1\% \times (1 - 0.40) = +0.60$ percentage points versus $+0.40$ percentage points for Fund B). If both funds buy $15\%$ of portfolio value in random new stocks from a market that is $50\%$ Red, Fund A's Red share rises by $+1.50$ percentage points toward $50\%$, whereas Fund B's Red share falls by $-1.50$ percentage points toward $50\%$. Neither fund hedges colour, yet Fund A displays both the larger lost Red gap and the larger rise in Red exposure, generating a mechanically positive slope $\theta^z > 0$ in equation~\eqref{eq:factor_reg}.
+
+Panel~B of Figure~\ref{fig:margins_placebo} measures this mechanical bias in our sample. We assign each CRSP stock a pure 50/50 random coin-flip indicator and estimate equation~\eqref{eq:factor_reg} on total portfolio trades, obtaining $\hat\theta^{\text{coin}} = 0.30$ (red dashed vertical line). Non-risk traits produce similar slopes, at $0.34$ for idiosyncratic volatility, $0.42$ for log share price, and $0.27$ for firm age. Relative to that $0.30$ coin-flip baseline, excess restoration is $+0.14$ for market beta ($0.44$), $+0.04$ for HML ($0.35$), and $-0.07$ for SMB ($0.23$).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_atypical_flip.pdf}
+\caption{\label{fig:atypical_flip}{\color{ChadRed}\bfseries Separating factor hedging from style mandates on new buys and atypical targets.}\\
+{\small Pre-announcement style horse race and drift-controlled atypical-target tests in the main CRSP active US equity mutual fund sample (2002--2024), computing two-year pre-announcement fund style $\bar z_{f,\text{pre}}$ strictly excluding target $j$ (numerical estimates in Appendix Table~\ref{tab:atypical}). Panel A regresses excess new-buy exposure changes $\sum_{k \in \text{new}} (e_{fek}/W_f)(z_k - z_{f,-j})$ simultaneously on target $j$'s deviation from fund style $w_{fj}(z_j - \bar z_{f,\text{pre}})$ (red triangles), the fund's own prior three-year initiations $w_{fj}(\bar z^{\text{init}}_{f,\text{pre}} - z_{f,-j})$ (green squares), and leave-one-out Lipper peer holdings $w_{fj}(\bar z^{\text{peer}}_{fe} - z_{f,-j})$ (blue circles), controlling for $w_{fj}(\bar z_{f,\text{pre}} - z_{f,-j})$, uninteracted pre-deal style gaps, and deal fixed effects (175,883 to 202,313 observations). Panel B estimates $\theta_{\text{typ}}$ (target matches past style, blue circles) and $\theta_{\text{atyp}}$ (target goes against past style, red triangles) from equation~\eqref{eq:atypical} controlling for continuous pre-deal style drift $(\bar z_{f,\text{pre}} - z_{f,-j})$ (203,725 to 234,407 observations; vertical red dashed line at the $\theta = 1$ full-hedging benchmark). Horizontal bars indicate 95\% confidence intervals.}}
+\end{figure}
+
+Because a small positive excess slope above the coin-flip baseline could reflect either deliberate factor hedging or repeated replacement draws from a persistent style mandate, Figure~\ref{fig:atypical_flip} separates the two directly using strictly pre-announcement ($r < r_0$) style benchmarks (Appendix Table~\ref{tab:atypical} reports all point estimates). Let $\bar z_{f,\text{pre}}$ denote fund $f$'s average portfolio exposure over the two years strictly before announcement, computed excluding target $j$ so the departing stock never enters the style benchmark. In Panel~A, we run a horse race predicting the excess characteristics of post-deal new buys $\sum_{k \in \text{new}} (e_{fek}/W_f)(z_k - z_{f,-j})$ simultaneously from target $j$'s idiosyncratic deviation from the fund's past style $w_{fj}(z_j - \bar z_{f,\text{pre}})$, the fund's own initiations over the prior three years $w_{fj}(\bar z^{\text{init}}_{f,\text{pre}} - z_{f,-j})$, and leave-one-out Lipper peer holdings $w_{fj}(\bar z^{\text{peer}}_{fe} - z_{f,-j})$, controlling for $w_{fj}(\bar z_{f,\text{pre}} - z_{f,-j})$, uninteracted style gaps, and deal fixed effects. Across all seven factor and characteristic dimensions, post-deal new buys load strongly on Lipper peer holdings ($0.14$ to $1.30$, significant on six of seven dimensions) and on the fund's own prior three-year buys ($0.06$ to $0.58$, significant on six of seven dimensions), while loading only $0.08$ to $0.21$ on how far the delisted target deviated from the fund's style ($0.08$ on market cap, $0.10$ on HML, $0.11$ on market beta, and $0.12$ on SMB).
+
+Panel~B of Figure~\ref{fig:atypical_flip} complements this horse race by splitting the lost exposure gap $D_{fe} \equiv w_{fj}(z_j - z_{f,-j})$ into deals where the acquired stock matches past fund style ($\text{atyp}_{fe} = 0$) versus goes against past style ($\text{atyp}_{fe} = 1$, where $(z_j - z_{f,-j})(\bar z_{f,\text{pre}} - z_{f,-j}) < 0$, as when a value fund loses a growth holding). Because conditioning on $\text{atyp}_{fe} = 1$ selects quarters in which the remaining portfolio $z_{f,-j}$ has drifted between $\bar z_{f,\text{pre}}$ and $z_j$, routine six-month portfolio churn back toward $\bar z_{f,\text{pre}}$ moves in the opposite direction of $D^{\text{atyp}}_{fe}$ even with zero hedging or style mandate (a 50/50 random coin flip averaged across five seeds yields $+0.73$ on $D^{\text{typ}}_{fe}$ and $-0.45$ on $D^{\text{atyp}}_{fe}$ if pre-deal drift is omitted, versus $+0.09$, SE $0.06$, and $+0.22$, SE $0.07$, once pre-deal drift enters). Controlling directly for the continuous pre-deal drift $(\bar z_{f,\text{pre}} - z_{f,-j})$, we estimate
+\begin{equation}\label{eq:atypical}
+  \sum_k \frac{e_{fek}}{W_f}\,\big(z_k - z_{f,-j}\big) = a_e + \theta_{\text{typ}}\,D^{\text{typ}}_{fe} + \theta_{\text{atyp}}\,D^{\text{atyp}}_{fe} + \gamma\,\text{atyp}_{fe} + \delta\big(\bar z_{f,\text{pre}} - z_{f,-j}\big) + \varepsilon_{fe}.
+\end{equation}
+Active factor hedging predicts $\theta_{\text{typ}} = \theta_{\text{atyp}} = 1$ (red dashed line in Panel~B), whereas drawing replacements from a fixed mandate universe $U_f$ predicts zero sensitivity to the departing stock's atypical deviation conditional on $(\bar z_{f,\text{pre}} - z_{f,-j})$. On atypical targets, $\hat\theta_{\text{atyp}}$ is statistically indistinguishable from zero across SMB ($0.05$, SE $0.08$), HML ($0.08$, SE $0.11$), log market cap ($-0.08$, SE $0.09$), and momentum ($0.06$, SE $0.11$), and lies well below one on book-to-market ($0.24$, SE $0.10$), profitability ($0.32$, SE $0.08$), and market beta ($0.49$, SE $0.09$). Even when buying new stocks, funds draw replacements primarily from their established style universe instead of restoring the factor exposure of the departing holding.
+
+\subsection{Holding counts, position sizing, and stock selection}\label{sec:ext_slots}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c c c c @{}}
+\toprule
+\multicolumn{9}{@{}l}{\textit{Panel A: Unconditional holding-count stability in CRSP active mutual funds (2002--2024)}} \\[2pt]
+\midrule
+ & & \multicolumn{3}{c}{$\rho(\log N_{ft})$} & & \multicolumn{2}{c}{Consecutive reports} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){7-8}
+Sample (funds; reports) & \shortstack[c]{Median $N$\\{[IQR]}} & 1-rep & 1-yr & 3-yr & \shortstack[c]{Fund FE\\$R^2$} & \shortstack[c]{Gross\\churn} & \shortstack[c]{Med.\\$|\Delta N|$} & \shortstack[c]{AUM elast.\\$\partial\log N/\partial\log W$} \\
+\midrule
+All active (8,102; 439,429) & 71 [46, 115] & 0.993 & 0.963 & 0.911 & 0.905 & 19.5 & 2 & 0.046\sym{***} \\
+ &  &  &  &  &  &  &  & (0.004) \\[2pt]
+Focused (6,734; 304,646) & 54 [39, 73] & 0.983 & 0.922 & 0.827 & 0.826 & 9.1 & 1 & 0.035\sym{***} \\
+ &  &  &  &  &  &  &  & (0.003) \\
+\bottomrule
+\end{tabular*}
+
+\vspace{6pt}
+
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c c @{}}
+\toprule
+\multicolumn{7}{@{}l}{\textit{Panel B: Takeover holding-count refill, new-position sizing, and stock selection}} \\[2pt]
+\midrule
+ & \multicolumn{3}{c}{Holding-count decomposition} & Position size & \multicolumn{2}{c}{Unheld entry (bp)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-5}\cmidrule(lr){6-7}
+ & $\Delta N_{fe}$ & $N^{\text{ent}}_{fe}$ & $N^{\text{oth,ex}}_{fe}$ & $w^{\text{new}}_{fe}$ (\%) & Prior-held & \emph{De novo} \\
+ & (1) & (2) & (3) & (4) & (5) & (6) \\
+\midrule
+Holder ($w_{fj} > 0$) & $-$0.116\sym{*} & \phantom{$-$}0.207\sym{**} & $-$0.675\sym{***} &  &  &  \\
+ & (0.068) & (0.090) & (0.076) &  &  &  \\[3pt]
+Lost target weight $w_{fj}$ (\%) &  &  &  & 0.047\sym{***} &  &  \\
+ &  &  &  & (0.004) &  &  \\[3pt]
+Pre-deal median weight $w^{\text{med}}_{f,0}$ (\%) &  &  &  & 0.754\sym{***} &  &  \\
+ &  &  &  & (0.006) &  &  \\[3pt]
+Holder $\times$ Lipper peer ($\text{top}_{10\%}$) &  &  &  &  & 129.5\sym{***} & 157.2\sym{***} \\
+ &  &  &  &  & (20.0) & (9.2) \\[3pt]
+Holder $\times$ correlation peer ($\text{top}_{10\%}\ \rho_{jk}$) &  &  &  &  & \phantom{0}33.4\sym{***} & \phantom{00}7.2 \\
+ &  &  &  &  & (12.5) & (4.6) \\
+\midrule
+Fixed effects & Deal, Fund & Deal, Fund & Deal, Fund & Deal & \multicolumn{2}{c}{Fund$\times$deal, Stock$\times$deal} \\
+Observations & 111,039 & 111,039 & 111,039 & 107,243 & 4,655,627 & 6,564,314 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:ext_slots}{\color{ChadRed}\bfseries Holding-count stability, takeover refill, new-position sizing, and stock selection.}\\
+{\small Holding-count persistence and extensive-margin takeover regressions in the main CRSP active US equity mutual fund sample (2002--2024). Panel A reports unconditional holding-count statistics for all active fund-reports ($N_{ft} \ge 20$) and focused portfolios ($20 \le N_{ft} \le 100$): median holding count and interquartile range, consecutive-report ($\le 200$ days), one-year, and three-year autocorrelations of $\log N_{ft}$, the unadjusted $R^2$ of fund fixed effects on $\log N_{ft}$ (adjusted $R^2$ reported in the text), mean gross name changes (entries plus exits; medians $7$ and $5$) versus median net $|\Delta N_{ft}|$ ($92.2\%$ within $10\%$ of prior count for all active funds; $74.7\%$ within $2$ stocks for focused funds), and the within-fund asset elasticity $\partial\log N_{ft}/\partial\log W_{ft}$ estimated with fund and calendar-year fixed effects (fund-clustered SE in parentheses). Panel B estimates extensive-margin takeover regressions: columns (1) through (3) decompose $\Delta N_{fe} = N^{\text{ent}}_{fe} - N^{\text{oth,ex}}_{fe} - N^{\text{tgt,ex}}_{fe}$ ($N^{\text{tgt,ex}}_{fe}$ slope $0.998$, SE $0.001$) on focused portfolios ($20 \le N_{f,0} \le 100$) controlling for merger-adjusted fund flows, $N_{f,0}$, $\log N_{f,0}$, and window length; column (4) regresses average new-buy weight $w^{\text{new}}_{fe}$ (\%) on $w_{fj}$ and pre-deal median weight $w^{\text{med}}_{f,0}$ across holders with at least one initiation ($N_{f,0} \ge 10$; 107,243 observations after dropping singleton deal fixed effects from the 107,341 fund-deals in Table~\ref{tab:summary_stats}); columns (5) and (6) regress an initiation indicator (bp) on holder interactions with within-deal top-decile leave-one-out Lipper peer ownership and top-decile 60-month return correlation $\rho_{jk}$ across up to 40 sampled unheld candidates per fund-deal, first among formerly held candidates owned 4, 8, or 11 quarters before $r_0$ (column~5, controlling for a three-year prior-holding indicator and its holder interaction) and second among strictly \emph{de novo} CRSP candidates never held by fund $f$ at $r_0$ or in the prior three years (column~6; 6,564,314 post-singleton observations out of 8,988,920 sampled rows). Panel B standard errors two-way clustered by deal and fund are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+Before focusing on delisted stocks, we provide descriptive evidence that portfolio size behaves like a persistent fund-level trait. Panel~A in Table~\ref{tab:ext_slots} shows that the median active fund holds $71$ stocks and fund fixed effects explain $90.5\%$ of the variation in $\log N_{ft}$ (adjusted $R^2 = 0.903$; $0.823$ in focused portfolios). Log holding counts have a one-report autocorrelation of $0.993$, which remains $0.963$ at a one-year horizon and $0.911$ at three years. Across consecutive reports, $92.2\%$ of counts remain within $10\%$ of the prior count with a median change $|\Delta N| = 2$ stocks. Focused funds average $9.11$ gross name changes per report (median $5$), with a median net count change $|\Delta N|$ of $1$ stock and $74.7\%$ of reports within $2$ stocks (compared with $72.7\%$ under a memoryless conditional $\text{Binomial}(G, 0.5)$ random-walk benchmark given each fund-quarter's realized gross churn $G$, and $82.5\%$ versus $80.0\%$ in N-PORT). Consistent with \citet{PW08}, portfolio breadth barely responds to fund scale, with a within-fund asset elasticity of only $0.046$ ($0.035$ in focused funds). Because single-quarter conditional churn has limited standalone power against a low-turnover random walk and multi-year persistence remains descriptive, we next turn to takeover delistings for a causal test of slot refill.
+
+We then move to takeover-induced delistings. Cash takeovers show how the slot rule operates when a stock disappears. Columns~(1) through~(3) in Panel~B of Table~\ref{tab:ext_slots} decompose the change in stock count $\Delta N_{fe} = N^{\text{ent}}_{fe} - N^{\text{oth,ex}}_{fe} - N^{\text{tgt,ex}}_{fe}$ on focused portfolios ($20 \le N_{f,0} \le 100$), controlling for deal and fund fixed effects, merger-adjusted flows, $N_{f,0}$, $\log N_{f,0}$, and window length. Mechanically, if funds did not buy or sell any other stock when $j$ delisted, $\Delta N_{fe}$ would drop by $-1.00$. Column~(1) shows that holding count falls by only $0.116$ (insignificantly different from zero at the 5\% level), so funds refill roughly $88\%$ of the lost count within the reporting window. Funds achieve this refill through $+0.207$ extra new buys in column~(2) and $0.675$ fewer exits of other holdings in column~(3). Because fewer exits could partly reflect takeover cash funding planned purchases without needing to liquidate other holdings, Appendix Table~\ref{tab:slot_mech} (Panel~A) tests whether refill scales with the size of the cash windfall $w_{fj}$ among focused target holders. Point estimates on $w_{fj}$ (and on slot units $w_{fj} N_{f,0}$) are close to zero across new initiations ($0.075$, SE $0.086$), net count change ($0.038$, SE $0.072$), and other exits ($+0.037$, SE $0.075$, opposite in sign to a cash-avoids-exits effect), though the continuous within-holder slopes have moderate standard errors that we supplement below with cash-free stock mergers. In column~(4), we regress an investor's average new-position weight $w^{\text{new}}_{fe}$ on both the lost target weight $w_{fj}$ and the fund's pre-deal median holding weight $w^{\text{med}}_{f,0}$. New-buy weights load $0.754$ on the fund's typical position size $w^{\text{med}}_{f,0}$ and $0.047$ on $w_{fj}$. Since $w^{\text{new}}_{fe}$ averages across all initiations in the reporting window (median $10$ new buys), a single replacement sized to $w_{fj}$ would move the average by roughly one-tenth, and the cross-fund loading on $w^{\text{med}}_{f,0}$ partly reflects cross-sectional $1/N$ variation; adding fund fixed effects alongside deal fixed effects in Appendix Table~\ref{tab:slot_mech} (Panel~A, 99,828 observations with at least one pre-announcement initiation in the prior year) still gives a within-fund loading of $0.377$ on pre-deal entry weight versus $0.066$ on $w_{fj}$. Finally, columns~(5) and~(6) test stock selection with fund-by-deal and stock-by-deal fixed effects across up to 40 sampled unheld candidates per fund-deal, separating re-initiations of stocks formerly held 4, 8, or 11 quarters before $r_0$ ($4.66$ million observations in column~5, baseline entry rate 1,068 bp for Lipper style peers and $769$ bp for correlation peers) from strictly \emph{de novo} CRSP candidates never held by fund $f$ at $r_0$ or anywhere in the prior three years ($6.56$ million non-singleton observations in column~6, baseline entry rate $267$ bp for Lipper style peers and $118$ bp for correlation peers). On prior-held candidates, losing a target raises re-initiation by $+129.5$ basis points ($+12.1\%$ relative to baseline) for popular Lipper style peers versus $+33.4$ basis points ($+4.3\%$) for top-decile correlated peers; on strictly \emph{de novo} candidates, initiation jumps by $+157.2$ basis points ($+58.9\%$ relative to baseline, SE $9.2$) for Lipper style peers versus an insignificant $+7.2$ basis points ($+6.1\%$, SE $4.6$) for correlated peers. Funds select replacement names overwhelmingly from their style peers, both when revisiting past holdings and when initiating new names.
+
+In Appendix~\ref{ia:ext_valid} we also perform two supporting exercises. First, in Table~\ref{tab:slot_mech} we study 507 cash-free stock-for-stock mergers, where target shares convert into acquirer shares with no cash payout. On focused portfolios ($20 \le N_{f,0} \le 100$), when a target holder already owned the acquirer at $r_0$ so two pre-deal stock slots collapse into one without delivering cash, other-stock exits fall significantly by $0.972$ stocks (SE $0.427$, Panel~A), compared with an insignificant $0.181$ (SE $0.203$) when the acquirer was unheld at $r_0$ and no slot opened. On dollar non-acquirer initiations in Panel~B, continuous $w_{fj}$ slopes are noisier ($0.686$, SE $0.516$ when holding the acquirer at $r_0$ versus $-0.083$, SE $0.273$ when unheld), and while realised unabsorbed target weight enters positively in OLS ($0.540$, SE $0.322$, reflecting endogenous post-deal sales of converted shares), instrumenting with pre-deal slot-overlap and size-fit interactions yields a well-powered first stage (clustered Wald $F = 245.4$) and a near-zero 2SLS slope ($0.045$, SE $0.414$). Second, Table~\ref{tab:graves_lipper} constructs out-of-sample pre-announcement consideration sets following \citet{Gra26} alongside Lipper peer universes. Both observable universes capture roughly $80\%$ of post-close initiations.
+
+% =============================================================================
+% SECTION 5: EXTERNAL VALIDITY
+% =============================================================================
+\section{External Validity}\label{sec:external}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c @{}}
+\toprule
+ & Continuing $\Delta\log q_{fek}$ & Holding count & \multicolumn{2}{c}{New-buy weight $w^{\text{new}}_{fe}$ (\%)} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(lr){4-5}
+US holdings dataset & $w_j(\%) \times \text{top}_{10\%}$ & $\Delta N_{fe}$ & on $w_{fj}$ & on $w^{\text{med}}_{f,0}$ \\
+ & (1) & (2) & (3) & (4) \\
+\midrule
+CRSP Active Mutual Funds (2002--2024) & $-$0.0022 & $-$0.10 & 0.042\sym{***} & 0.734\sym{***} \\
+ & (0.0013) & (0.07) & (0.006) & (0.011) \\[3pt]
+CRSP N-PORT Mutual Funds (2019Q3--2024) & $-$0.0003 & $-$0.19 & 0.057\sym{***} & 0.716\sym{***} \\
+ & (0.0034) & (0.13) & (0.013) & (0.021) \\[3pt]
+LSEG/Thomson S12 Mutual Funds (2002--2024) & $-$0.0019 & $-$0.16\sym{*} & 0.044\sym{***} & 0.719\sym{***} \\
+ & (0.0017) & (0.09) & (0.009) & (0.017) \\[3pt]
+Form 13F Institutions ($23.08\text{M}$ obs.) & $-$0.0008 & $-$0.49\sym{***} & 0.074\sym{***} & 0.683\sym{***} \\
+ & (0.0011) & (0.11) & (0.007) & (0.017) \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:ext_us}{\color{ChadRed}\bfseries Replication across US institutional holdings datasets.}\\
+{\small Core intensive- and extensive-margin specifications estimated across four US institutional holdings datasets on the same 2,326 completed US 100\%-cash mergers from 2002 to 2024. Column (1) estimates equation~\eqref{eq:reg} for $\Delta\log q_{fek}$ on $w_j(\%) \times \text{top}_{10\%}$ (top decile of 60-month return correlation $\rho_{jk}$ within the deal) with fund-by-deal and stock-by-deal fixed effects. Column (2) regresses the holding-count change $\Delta N_{fe}$ on a pre-deal target-holder indicator ($20 \le N_{f,0} \le 100$) with deal and institution fixed effects alongside controls for $N_{f,0}$, $\log N_{f,0}$, and reporting-window length (omitting CRSP TNA-flow controls so the specification is identical across all four datasets). Columns (3) and (4) regress average new-buy portfolio weight $w^{\text{new}}_{fe}$ (in \%) on lost target weight $w_{fj}$ and pre-deal median weight $w^{\text{med}}_{f,0}$ with deal fixed effects on the same focused-portfolio sample ($20 \le N_{f,0} \le 100$) as column (2) for comparability across datasets (whereas Table~\ref{tab:ext_slots}, Panel B, column 4 includes all active holders with $N_{f,0} \ge 10$). Standard errors two-way clustered by deal and institution are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+We run the same analyses of Sections \ref{sec:intensive} and \ref{sec:extensive} across four US holdings datasets. Alongside the full CRSP mutual fund sample, we examine mandatory SEC Form N-PORT filings from 2019Q3 onward and LSEG/Thomson S12 mutual fund reports. We also include quarterly SEC Form 13F institutional filings, which cover investment advisers and hedge funds as well as banks and pension managers. The results are in Table~\ref{tab:ext_us}. Across all four US datasets continuing holdings show zero tilt toward top-decile correlated peers, with coefficients on $w_j(\%) \times \text{top}_{10\%}$ between $-0.0022$ and $-0.0003$. Extensive-margin position sizing is equally in line with the previous results: average new purchase weights $w^{\text{new}}_{fe}$ load $0.683$ to $0.734$ on the institution's pre-deal median weight $w^{\text{med}}_{f,0}$ and $0.042$ to $0.074$ on the lost target weight $w_{fj}$. Holding counts fall more in Form 13F ($\Delta N_{fe} = -0.49$) than in mutual fund portfolios ($-0.10$ to $-0.19$). This is likely because Form 13F filings pool holdings across entire asset-management firms and fund families; whenever a desk replaces a delisted stock with a name already held somewhere else in the firm, the family-level stock count still drops by a full unit. Overall, in the same set of US all-cash takeovers, the results are consistent across all the datasets.
+
+\subsection{International markets and China}\label{sec:ext_global}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c @{}}
+\toprule
+ & Continuing $\Delta\log q_{fek}$ & Holding count & \multicolumn{2}{c}{New-buy weight $w^{\text{new}}_{fe}$ (\%)} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(lr){4-5}
+Sample (deals; continuing obs.) & $w_j(\%) \times \text{top}_{10\%}$ & $\Delta N_{fe}$ & on $w_{fj}$ & on $w^{\text{med}}_{f,0}$ \\
+ & (1) & (2) & (3) & (4) \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Panel A: FactSet worldwide 100\%-cash mergers (41,705 funds, US + 70 non-US markets)}} \\[2pt]
+All active funds $\times$ all global deals (4,889; $9.64\text{M}$) & $-$0.0028\sym{***} & $-$0.32\sym{***} & 0.050\sym{***} & 0.685\sym{***} \\
+ & (0.0011) & (0.06) & (0.004) & (0.007) \\[3pt]
+All active funds $\times$ non-US deals (2,589; $4.06\text{M}$) & $-$0.0021 & $-$0.30\sym{***} & 0.048\sym{***} & 0.684\sym{***} \\
+ & (0.0016) & (0.09) & (0.006) & (0.010) \\[3pt]
+US-domiciled funds $\times$ all global deals (4,887; $4.78\text{M}$) & $-$0.0041\sym{**} & $-$0.27\sym{**} & 0.050\sym{***} & 0.694\sym{***} \\
+ & (0.0016) & (0.12) & (0.006) & (0.012) \\[3pt]
+US-domiciled funds $\times$ non-US deals (2,587; $0.73\text{M}$) & $-$0.0104\sym{*} & $-$0.28 & 0.031\sym{**} & 0.685\sym{***} \\
+ & (0.0059) & (0.25) & (0.013) & (0.024) \\[3pt]
+Non-US funds $\times$ non-US deals (2,589; $2.94\text{M}$) & $-$0.0015 & $-$0.32\sym{***} & 0.049\sym{***} & 0.681\sym{***} \\
+ & (0.0017) & (0.10) & (0.006) & (0.011) \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Panel B: Shanghai and Shenzhen A-share delistings (CSMAR, 2006--2024)}} \\[2pt]
+Chinese Equity Mutual Funds ($80$; $0.53\text{M}$) & \phantom{$-$}0.0002 & \phantom{$-$}0.84 & 0.050\sym{***} & 0.689\sym{***} \\
+ & (0.0047) & (0.91) & (0.017) & (0.064) \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:ext_global}{\color{ChadRed}\bfseries International equity markets and Chinese A-share delistings.}\\
+{\small Intensive- and extensive-margin estimates in international equity markets (row stubs report deal counts and post-singleton continuing-holdings observations in parentheses). Panel A examines FactSet Ownership global active equity funds across 4,889 worldwide 100\%-cash acquisitions with non-missing pre-announcement return correlations (out of 5,035 matched global deals; US plus 70 non-US target markets, 2002--2024), with continuing share changes valued at constant pre-deal ($r_0$) local prices and USD exchange rates and average new-buy weights $w^{\text{new}}_{fe}$ in columns (3) and (4) measured at post-deal ($r_1$) USD values. Panel B examines Chinese equity mutual funds in CSMAR (all funds holding at least 20 stocks at semiannual reports) around $80$ Shanghai and Shenzhen A-share delistings (2006--2024). Column definitions, fixed effects, controls, and two-way clustering by deal and fund match Table~\ref{tab:ext_us}. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+We next test whether the same results carry over outside of the United States. Panel~A of Table~\ref{tab:ext_global} uses FactSet global mutual fund holdings across 41,705 active equity funds and 4,889 completed 100\%-cash acquisitions in the United States and 70 non-US target markets from 2002 to 2024, while Panel~B examines Chinese equity mutual funds around 80 Shanghai and Shenzhen A-share delistings in CSMAR from 2006 to 2024. In Panel~A, we split FactSet into five fund-by-deal cuts separating US-domiciled and non-US funds across global and non-US deals. Every FactSet cut and the Chinese mutual fund sample match our US baseline on both continuing shares and new-buy sizing. Continuing-holdings slopes on $w_j(\%) \times \text{top}_{10\%}$ range from $-0.0104$ to $+0.0002$, and new-buy weights load $0.681$ to $0.694$ on $w^{\text{med}}_{f,0}$ versus $0.031$ to $0.050$ on $w_{fj}$ (the Chinese holding-count slope $\Delta N_{fe} = 0.84$ is imprecisely estimated given the 80-delisting semiannual sample, while continuing shares and new-buy sizing are tightly estimated). Only two differences appear across the FactSet and CRSP panels: holding counts drop somewhat more in FactSet ($\Delta N_{fe} = -0.27$ to $-0.32$, similar across all global and non-US deals) than in domestic CRSP funds ($-0.10$ to $-0.12$), and in FactSet the count refill comes more through new entries ($+0.45$ extra entries versus $0.18$ fewer exits across all global deals; $+0.63$ versus $0.08$ fewer exits for US-domiciled funds on all global deals, and $+0.32$ versus $0.29$ fewer exits for non-US funds on non-US deals) than in CRSP ($+0.21$ extra entries versus $0.68$ fewer exits).
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r c c c c c c c @{}}
+\toprule
+ & & & \multicolumn{2}{c}{$\rho(\log N_{ft})$} & & \multicolumn{2}{c}{Focused portfolios} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){7-8}
+Dataset & \shortstack[r]{Funds /\\inst.} & \shortstack[c]{Median $N$\\{[IQR]}} & 1-yr & 3-yr & \shortstack[c]{Fund FE\\$R^2$} & \shortstack[c]{Gross\\churn} & \shortstack[c]{Med.\\$|\Delta N|$} & \shortstack[c]{AUM elast.\\$\partial\log N/\partial\log W$} \\
+\midrule
+CRSP Active MF (2002--2024) & 8,102 & 71 [46, 115] & 0.963 & 0.911 & 0.905 & 9.1 & 1 & 0.046\sym{***} \\
+ &  &  &  &  &  &  &  & (0.004) \\[2pt]
+CRSP N-PORT (2019Q3--2024) & 3,332 & 70 [44, 120] & 0.978 & 0.948 & 0.968 & 5.8 & 1 & 0.049\sym{***} \\
+ &  &  &  &  &  &  &  & (0.006) \\[2pt]
+LSEG/Thomson S12 (2002--2024) & 2,149 & 63 [42, 101] & 0.958 & 0.896 & 0.848 & 16.7 & 2 & 0.053\sym{***} \\
+ &  &  &  &  &  &  &  & (0.007) \\[2pt]
+Form 13F Inst.\ (2002--2024) & 10,175 & 87 [47, 195] & 0.947 & 0.897 & 0.870 & 16.8 & 3 & 0.294\sym{***} \\
+ &  &  &  &  &  &  &  & (0.007) \\[2pt]
+FactSet Global MF (2002--2024) & 41,705 & 57 [38, 102] & 0.959 & 0.908 & 0.901 & 9.7 & 1 & 0.070\sym{***} \\
+ &  &  &  &  &  &  &  & (0.002) \\[2pt]
+China CSMAR MF (2006--2024) & 9,957 & 63 [40, 106] & 0.766 & 0.540 & 0.664 & 68.4 & 9 & 0.102\sym{***} \\
+ &  &  &  &  &  &  &  & (0.003) \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:slot_stability}{\color{ChadRed}\bfseries Holding-count stability across US and international institutional datasets.}\\
+{\small Unconditional holding-count persistence and scale sensitivity across all six active institutional equity holdings panels ($N_{ft} \ge 20$; report counts are 439,429 in CRSP Active MF, 122,291 in CRSP N-PORT, 95,805 in LSEG/Thomson S12, 283,156 in Form 13F, 2,207,178 in FactSet Global Active MF, and 105,216 semiannual reports in China CSMAR). Columns report the number of distinct funds or institutions, median holding count $N_{ft}$ with interquartile range, one-year and three-year autocorrelations of $\log N_{ft}$, the $R^2$ of fund or institution fixed effects on $\log N_{ft}$, mean gross name changes (entries plus exits) and median net count change $|\Delta N_{ft}|$ across consecutive reports ($\le 200$ days apart) for focused portfolios ($20 \le N_{f,t-1} \le 100$), and the within-fund elasticity $\partial\log N_{ft}/\partial\log W_{ft}$ estimated with fund and calendar-year fixed effects (standard errors clustered by fund or institution in parentheses). $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+Table~\ref{tab:slot_stability} extends the results on slot number stability from Section~\ref{sec:ext_slots} across all six US and international holdings panels. In every dataset, portfolio breadth behaves like a persistent fund-level trait. Across CRSP N-PORT, LSEG/Thomson S12, and FactSet Global, fund fixed effects explain $84.8\%$ to $96.8\%$ of the variation in $\log N_{ft}$. One-year autocorrelations are between $0.958$ and $0.978$, while three-year autocorrelations lie between $0.896$ and $0.948$. While funds churn $5.8$ to $16.7$ names per report, the median net count change is between $1$ and $2$ stocks. Even in 13F reports, institution fixed effects explain $87.0\%$ of $\log N_{ft}$ and three-year persistence remains $0.897$. A remarkable statistic when we think about the fact that the count within a family is affected by the decision of various desks or individual funds. Finally, Chinese equity mutual funds in CSMAR disclose full portfolios semiannually and trade far more aggressively, averaging $68.4$ gross name changes per half-year among focused funds (median $61$), while net count changes average $15.0$ stocks (roughly one-fifth of mean gross churn) with a median of $9$ stocks (about one-seventh of median gross churn). For Chinese funds, fund fixed effects explain $66.4\%$ of $\log N_{ft}$ (adjusted $R^2 = 0.632$).
+
+\subsection{Country and currency substitution}\label{sec:ext_ctry}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c @{}}
+\toprule
+\multicolumn{5}{@{}l}{\textit{Panel A: Continuing holdings $\Delta\log q_{fek}$ inside diversified global funds ($\le 60\%$ in any country, $N_{f,0} \le 250$)}} \\[2pt]
+\midrule
+ & All deals & Non-US deals & Cross-border & Country \& currency \\
+ & (1) & (2) & (3) & (4) \\
+\midrule
+$w_j(\%) \times \1\{\text{ctry}_k = \text{ctry}_j\}$ & $-$0.0002 & \phantom{$-$}0.0006 & \phantom{$-$}0.0030 & $-$0.0001 \\
+ & (0.0030) & (0.0034) & (0.0055) & (0.0035) \\[3pt]
+$w_j(\%) \times \1\{\text{curr}_k = \text{curr}_j\}$ &  &  &  & $-$0.0004 \\
+ &  &  &  & (0.0037) \\
+\midrule
+Fixed effects & \multicolumn{4}{c}{Fund$\times$deal, Stock$\times$deal} \\
+Observations & 883,197 & 566,899 & 308,075 & 881,393 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Panel B: New-buy destination across 3,323 clean global cash mergers (constant $r_0$ USD prices and FX)}} \\[2pt]
+\midrule
+\multicolumn{4}{@{}l}{Outcome and specification} & Estimate \\
+\midrule
+\multicolumn{4}{@{}l}{Mean share of new-buy dollars in target's country: single-country funds ($\ge 85\%$ in max.\ country)} & 89.7\% \\
+\multicolumn{4}{@{}l}{Mean share of new-buy dollars in target's country: diversified global funds ($\le 60\%$ in any country)} & 22.7\% \\[3pt]
+\multicolumn{4}{@{}l}{Single-country funds: excess new-buy share in target's country (all deals; deal and fund FE)} & $-$0.0299\sym{***} \\
+\multicolumn{4}{@{}l}{} & (0.0022) \\[2pt]
+\multicolumn{4}{@{}l}{Global funds: excess new-buy share in target's country (all deals; deal and fund FE)} & $-$0.0093\sym{***} \\
+\multicolumn{4}{@{}l}{} & (0.0031) \\[2pt]
+\multicolumn{4}{@{}l}{Global funds: excess new-buy share in target's country ($916$ cross-border deals; deal and fund FE)} & $-$0.0094\sym{*} \\
+\multicolumn{4}{@{}l}{} & (0.0051) \\[2pt]
+\multicolumn{4}{@{}l}{Global funds: excess new-buy share in target's currency (all deals; deal and fund FE)} & $-$0.0039 \\
+\multicolumn{4}{@{}l}{} & (0.0037) \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:ext_ctry}{\color{ChadRed}\bfseries Country and currency IIA on continuing holdings versus mandate segmentation on new buys.}\\
+{\small Country and currency substitution across 3,323 clean global 100\%-cash acquisitions ($916$ cross-border; reporting window $\le 200$ days and $\ge 80\%$ pre-deal holder exit by $r_1$), with all share quantities and new initiations valued at pre-deal ($r_0$) local prices and USD exchange rates (see Appendix~\ref{ia:construction}). Panel A estimates equation~\eqref{eq:ctry} on continuing holdings inside diversified global funds ($\le 60\%$ of pre-deal equity in any country, $N_{f,0} \le 250$). Panel B reports equal-weighted means across holder fund-deals of the share of post-deal new-buy dollars placed in target $j$'s country for single-country funds ($\ge 85\%$ in their largest country) versus diversified global funds ($\le 60\%$), followed by fund-deal regressions of the excess target-country (or target-currency) share of new buys (new-buy share minus leave-$j$-out pre-deal country or currency weight across surviving holdings $k \neq j$) on a pre-deal target-holder indicator, with rows~3 and~4 estimated jointly on the pooled sample of single-country ($\ge 85\%$ in maximum country) and diversified global ($\le 60\%$) funds (212,657 fund-deals, omitting intermediate $60\%$ to $85\%$ funds and interacting the holder indicator with single-country and global-fund indicators) and rows~5 and~6 restricted to diversified global funds, all with deal and fund fixed effects and controls for $N_{f,0}$, $\log N_{f,0}$, and reporting-window length. Standard errors two-way clustered by deal and fund are in parentheses (clustering by target country $\times$ year gives SE $0.0025$ in Panel A, column 1, and SE $0.0027$ in Panel B, row 4). $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+International mergers also speak to how investors substitute across countries and currencies. Global demand systems such as \citet{KY26} nest country equity indices within asset classes so domestic peers substitute more closely with one another than with foreign stocks, while international rebalancing models \citep{CHR22} predict active hedging of country and currency risk. \citet{MNS20} document strong home-country and currency bias. We test whether country and currency segmentation operates inside existing portfolios or at the entry margin across 3,323 clean global cash deals, including $916$ cross-border acquisitions. As detailed in Appendix~\ref{ia:construction}, we hold both stock prices and USD exchange rates fixed at $r_0$ so interim currency moves cannot look like active reweighting, and we restrict to windows up to $200$ days in which at least $80\%$ of pre-deal target holders exit by $r_1$. Inside diversified global funds that hold at most $60\%$ of equity in any single country ($N_{f,0} \le 250$), we estimate
+\begin{equation}\label{eq:ctry}
+  \Delta\log q_{fek} = a_{fe} + b_{ek} + \beta_1\big(w_{fj} \times \1\{\text{ctry}_k = \text{ctry}_j\}\big) + \beta_2\big(w_{fj} \times \1\{\text{curr}_k = \text{curr}_j\}\big) + \varepsilon_{fek}.
+\end{equation}
+
+It is remarkable that IIA holds across countries and currencies inside global funds' existing positions, as shown in Panel~A of Table~\ref{tab:ext_ctry}. Column~(1) reports a same-country slope of $-0.0002$. When we focus on non-US targets in column~(2), we get a coefficient of $0.0006$, and on the $916$ cross-border deals in column~(3) we get $0.0030$. Including same-country and same-currency indicators together in column~(4) gives $-0.0001$ on country and $-0.0004$ on currency. When a diversified global fund loses a stock for cash, it scales up its remaining domestic and foreign holdings by the same factor, at odds with country- or currency-nested logit on held stocks.
+
+Panel~B of Table~\ref{tab:ext_ctry} turns to new stock purchases comparing single-country funds ($\ge 85\%$ of pre-deal equity in their largest country) against diversified global funds ($\le 60\%$ in any country) after the same stock $j$ is delisted. Single-country funds place $89.7\%$ of their new-buy dollars back into the target's country, whereas diversified global funds place $22.7\%$ in the target's country. Relative to each fund's leave-$j$-out pre-deal target-country weight across non-target holdings (controlling for deal and fund fixed effects alongside holding counts and window length), losing target $j$ does not tilt new buys further toward the target's country or currency, yielding slightly negative excess shares of $-0.0299$ for single-country funds and $-0.0093$ for diversified global funds ($-0.0094$ on cross-border deals) and $-0.0039$ for the target's currency. Thus single-country funds keep roughly $90\%$ of new buys in their home market because of their geographic mandate rather than an extra country-hedging response to the delisting, while diversified global funds draw replacements from their broader global universe. As with any other characteristic in the previous sections, funds pick replacement stocks from their investment universe.
+
+% =============================================================================
+% SECTION 6: INTERPRETING THE EVIDENCE
+% =============================================================================
+\section{Implications for Asset Demand Systems}\label{sec:implications}
+
+Based on the results in the previous sections, we outline four empirical facts that equity demand models must match. First, existing holdings scale proportionally, obeying IIA across pairwise correlations, multivariate return covariances, downside market states, macroeconomic hedging factors, countries, and currencies, even among actively traded positions and high-turnover funds. Second, cash released by a takeover is deployed differently from outside investor inflows. Measured per pre-deal dollar of target value, funds put $64.8$ cents onto the extensive margin ($46.0$ cents into new stock initiations and $18.9$ cents into fewer exits of other holdings) and $34.8$ cents into continuing positions ($65.1\%$ of equity redeployment; $74.6$ cents total per realised takeover cash dollar after the $34.7\%$ median takeover premium, with a virtually identical $64.8\%$ extensive-margin share within equities), whereas \$1 of investor inflows goes mainly into scaling up existing holdings ($58.8$ cents) and cash buffers ($18.1$ cents, a $28.2\%$ extensive-margin share within equities). Third, funds refill $88\%$ of a lost holding count within the reporting window invariant to the disappearing target's weight $w_{fj}$, and they size newly initiated positions around their pre-deal median weight $w^{\text{med}}_{f,0}$ (slope $0.68$ to $0.75$ across datasets, $0.38$ with fund fixed effects) with minimal sensitivity to $w_{fj}$ ($0.03$ to $0.07$). Fourth, replacement stock picks follow pre-existing style and country mandates. Post-deal new buys track Lipper peer holdings and the fund's own prior three-year initiations while loading only $0.08$ to $0.21$ on target $j$'s deviation from past fund style (with drift-controlled atypical-target slopes near zero on SMB, HML, size, and momentum), and unheld stock initiations favour popular Lipper style peers both among prior holdings ($+129.5$ basis points, $+12.1\%$ relative to baseline, versus $+33.4$ basis points for correlated peers) and among strictly \emph{de novo} picks ($+157.2$ basis points, $+58.9\%$ relative to baseline, versus an insignificant $+7.2$ basis points for correlated peers). Across borders, single-country funds place $89.7\%$ of new-buy dollars back into the target's country compared with $22.7\%$ for diversified global funds.
+
+Standard one-stage portfolio models struggle to match these four patterns at once. Frictionless mean-variance and expected-utility models miss the zero covariance tilt on continuing holdings and the near-zero exposure restoration on atypical targets, while a single-stage logit model over a fixed exogenous investment universe misses the fact that a stock delisting for cash triggers more than twice as much extensive-margin buying per dollar as investor inflows and why funds refill $88\%$ of a lost stock slot even when $w_{fj}$ is tiny. We propose a plausible empirical approach that takes into account all four facts in the following section of the paper.
+
+\subsection{A parsimonious two-stage investment model}\label{sec:imp_sketch}
+
+We propose a parsimonious two-stage investment model that separates the choice of which stocks a fund holds from how it sets weights. We derive the results in Appendix~\ref{app:bench}. Suppose fund $f$ with equity $W_f$ researches a mandate-defined universe $U_f$ of stocks whose average characteristic vector $\bar z_f$ reflects the fund's style and geographic mandate. Each stock $k \in U_f$ carries a conviction index $\delta_{fk}$ relative to cash ($\delta_{f0} \equiv 0$), collecting expected return and stock attributes just as in Section~\ref{sec:data_pred}.
+
+In Stage~1, the manager chooses an active subset of holdings $S \subseteq U_f$ to solve
+\begin{equation}\label{eq:stage1}
+  \max_{S \subseteq U_f}\; W_f\,v(S) - \kappa\,|S| \qquad\text{subject to}\qquad |S| \le K_f,
+\end{equation}
+where $\kappa \ge 0$ is a per-stock monitoring cost and $K_f$ caps the number of active stock slots the management team tracks. Given the chosen set $S$, in Stage~2 the manager chooses cash share $w_0$ and stock weights $\{w_k\}_{k \in S}$ to attain
+\begin{equation}\label{eq:stage2}
+  v(S) = \max_{\substack{w_0, \{w_k\}_{k \in S} \ge 0 \\ w_0 + \sum_{k \in S} w_k = 1}}\; \frac{1}{\lambda}\left(\sum_{k \in S} w_k\,\delta_{fk} - \sum_{k \in S \cup \{0\}} w_k \log w_k\right),
+\end{equation}
+where $\lambda > 0$ scales return sensitivity ($\delta_{fk} = \lambda\mu_{fk} + \xi_{fk}$) and $-\sum_{k \in S \cup \{0\}} w_k \log w_k$ is Shannon portfolio entropy. In equation~\eqref{eq:stage2} we replace the usual portfolio variance risk with portfolio entropy. Without a diversification motive in Stage~2, a manager who ignores cross-stock covariances would place $100\%$ of the fund into the single stock in $S$ with the highest conviction $\delta_{fk}$. The entropy penalty $-\sum_{k \in S \cup \{0\}} w_k \log w_k$ captures the convex cost of concentrating capital in a few large positions, whether from price impact when trading large blocks, internal risk limits on position weights, or model uncertainty around stock-level alpha estimates. Solving the Stage~2 first-order condition $\delta_{fk} - \log w_{fk} = -\log w_{f0}$ delivers \citet{KY19} logit weights inside $S$ and the closed-form Stage~2 value
+\begin{equation}\label{eq:stage2_sol}
+  w_{fk}(S) = \frac{\exp(\delta_{fk})}{1 + \sum_{m \in S} \exp(\delta_{fm})}, \qquad
+  v(S) = \frac{1}{\lambda}\log\!\left(1 + \sum_{m \in S} \exp(\delta_{fm})\right).
+\end{equation}
+The choice of entropy is natural since using $w_k \log w_k$ implies that removing stock $j$ scales every surviving weight $w_{fk}(S \setminus \{j\}) = w_{fk}(S)/(1 - w_{fj})$ by a common factor independent of its initial size $w_{fk}$, consistent with the positive scaling slopes in Table~\ref{tab:covfree} (see also Appendix~\ref{app:bench_twostage}). If we want to reintroduce a portfolio variance penalisation, we can always do it by subtracting the term $\phi(\Sigma_S w_f)_k$ with $\phi = \lambda\gamma$ from log weights, recovering the variance-tilted specification that Table~\ref{tab:oriv_bias} estimates at $\hat\phi = -0.37$. Omitting $\Sigma_S$ from equation~\eqref{eq:stage2} reflects that empirically estimated zero directly, echoing the zero covariance-risk estimate that \citet{DKL26} obtain from flow-induced price multipliers.
+
+Stage~1 then explains why a binding slot cap $K_f$ matches our extensive-margin evidence while a per-stock fixed cost $\kappa$ fails (Appendix~\ref{app:bench_twostage} gives the formal comparative statics). Since $\exp(\delta_{fm}) > 0$ for every stock in equation~\eqref{eq:stage2_sol}, adding a name to $S$ always raises $v(S)$, so the manager ranks stocks in her mandate universe $U_f$ by conviction $\delta_{fm}$ and holds the top names until either the fixed cost $\kappa$ or the slot cap $K_f$ binds. Suppose first that $K_f$ is slack and portfolio size is governed by a per-stock monitoring cost $\kappa > 0$. A stock enters only when its dollar value to the fund exceeds $\kappa$. Before the takeover, the best unheld stock on the manager's bench sits below that dollar hurdle, and losing target $j$ nudges the value of adding it upward in proportion to the lost weight $w_{fj}$. Since our median target stake is just $0.20\%$ of the fund, so small a nudge almost never pushes a bench stock across $\kappa$, meaning funds would rarely replace small acquired holdings, whereas large investor inflows expand fund assets $W_f$ directly and would push many bench stocks over $\kappa$ at once. Neither prediction holds in the data. Now suppose the slot cap $|S| = K_f$ binds, as when an investment team tracks a fixed number of positions. Attractive stocks already wait on the bench in $U_f$ before the deal, kept out only because all $K_f$ slots are full. When target $j$ delists, the holding count drops to $K_f - 1$ and opens one slot whether $j$ made up $0.1\%$ or $3\%$ of the portfolio. The manager fills that slot from $U_f$ (either initiating her top bench stock or keeping a holding she was about to sell) and assigns the replacement its logit weight from equation~\eqref{eq:stage2_sol}, which reflects the fund's typical position size independently of $w_{fj}$ to first order (up to the second-order IIA denominator rescaling factor $1 - w_{fj}$, matching the small $0.03$ to $0.07$ empirical loading on $w_{fj}$ alongside the $0.68$ to $0.75$ loading on $w^{\text{med}}_{f,0}$). If the departing target was atypical for the fund's style, replacing it from $U_f$ pulls portfolio exposures back toward the mandate average $\bar z_f$. Investor inflows, by contrast, add dollars to $W_f$ without opening a new slot in $K_f$, so inflows mostly scale up existing holdings and cash. Equations~\eqref{eq:stage1} through \eqref{eq:stage2_sol} serve here as an organising framework for our reduced-form findings, leaving dynamic structural estimation of $K_f$ and $U_f$ to future work.
+
+\subsection{Practical lessons for demand-system asset pricing}\label{sec:imp_lessons}
+
+Our estimates help reconcile two competing views in the asset-demand literature. \citet{FFN26} and \citet{AW25} show theoretically that if institutional investors form portfolios by trading off expected returns against full return covariances, standard logit demand regressions that omit cross-stock return covariances suffer from omitted-variable bias and mismeasure price elasticities. We find that active equity managers do not rebalance their holdings along covariance or bad-state payoff. At our controlled estimate of $\hat\phi = -0.37$ in Table~\ref{tab:oriv_bias}, the median relative bias in stock-level own-price demand elasticities from imposing $\phi = 0$ is essentially zero ($0.1\%$ at the controlled OLS 95\% upper bound of $\phi = 2.86$, and $2.1\%$ at the controlled ORIV 95\% upper bound of $\phi = 48.15$). Conditional on the set of stocks a fund holds, \citet{KY19} logit demand is an accurate empirical approximation to institutional equity weights.
+
+Where standard demand systems need richer structure is Stage~1. Empirical implementations of logit demand typically treat an investor's choice set as an exogenous, backward-looking list of recently held names (such as an 11-quarter rolling holdings union) and apply uniform IIA across held and zero-weight stocks alike. Our extensive-margin and international results show that stock selection and continuing-position sizing follow different rules. When a holding disappears, two-thirds of equity redeployment moves onto the entry and exit margins, channelled by slot capacity $K_f$ into style-matched domestic peers and mandate-permitted countries. Modelling observable consideration sets $U_f$, as in \citet{Gra26} and our out-of-sample peer universes in Appendix Table~\ref{tab:graves_lipper}, alongside portfolio slot constraints offers a tractable way to capture domestic style segmentation and international home-country bias \citep{MNS20,CHR22,KY26} without giving up logit tractability on held weights.
+
+% =============================================================================
+% SECTION 7: CONCLUSION
+% =============================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+Across 2,326 US and 4,889 global all-cash acquisitions (plus 80 Chinese delistings) in six institutional datasets, stock removals let us observe cross-stock substitution directly in portfolio quantities without relying on cross-sectional price instruments or investor inflows. At the intensive margin on continuing holdings, institutional investors do not hedge covariances, bad-state payoffs, macro exposures, or country and currency risks. We show that they instead scale existing positions proportionally, consistent with independence of irrelevant alternatives. Non-proportional adjustment happens at the extensive margin. When funds lose a stock because of acquisitions, they behave as if they had a fixed number of slots they need to replenish. Two-thirds of equity redeployment goes into new purchases and avoided sales; stock selection happens within an investor-specific style and country mandate.
+
+The evidence in the paper is therefore the first to show that institutional equity portfolios operate through a clean separation, with the extensive margin decided by investment mandates and finite slot capacity and the intensive margin decided by proportional logit demand. This division explains why \citet{KY19} logit demand performs well conditional on held stocks despite the theoretical critiques of \citet{FFN26} and \citet{AW25}. It also allows us to locate domestic style segmentation and international home-country bias in entry mandates.
+
+For demand-based asset pricing, the main payoff probably rests in understanding the extensive-margin decisions that guide investors. How do investors form consideration sets? How do portfolio slot limits arise and operate, and do they depend on team capacity or fund structure? How do those extensive-margin constraints shape aggregate price impact and market clearing? This is work left for future studies.
+
+% =============================================================================
+% REFERENCES
+% =============================================================================
+\clearpage
+\bibliographystyle{aernobold}
+\bibliography{refs}
+
+% =============================================================================
+% APPENDICES
+% =============================================================================
+\clearpage
+\appendix
+\renewcommand{\thetable}{\Alph{section}.\arabic{table}}
+\renewcommand{\thefigure}{\Alph{section}.\arabic{figure}}
+
+\section{Derivations}\label{app:bench}
+\setcounter{table}{0}\setcounter{figure}{0}
+\renewcommand{\theequation}{\Alph{section}.\arabic{equation}}
+\setcounter{equation}{0}
+
+\subsection{Mean-variance and expected-utility removal formulas}\label{app:bench_mv}
+
+Consider a mean-variance investor with a risky asset set $S$ with expected excess return vector $\mu_f$ and covariance $\Sigma$, who chooses weights $w_f$ to maximise $w_f'\mu_f - \allowbreak \frac{\gamma}{2} w_f'\Sigma w_f$. Partition $w_f = (w_{f,-j}', w_{fj})'$, $\mu_f = (\mu_{f,-j}', \mu_{fj})'$, and $\Sigma$ conformably into surviving stocks $-j$ and acquired stock $j$. Before the acquisition ($w_{fj} > 0$), the first-order condition on the surviving block $-j$ is $\mu_{f,-j} - \allowbreak \gamma(\Sigma_{-j,-j} w_{f,-j} + \allowbreak \Sigma_{-j,j} w_{fj}) = 0$. After stock $j$ delists for cash ($w_{fj}^{\text{new}} = 0$) with $\mu_{f,-j}$ and $\Sigma_{-j,-j}$ unchanged, the surviving-block first-order condition is $\mu_{f,-j} - \allowbreak \gamma \Sigma_{-j,-j} w_{f,-j}^{\text{new}} = 0$. Subtracting the pre-delisting condition from the post-delisting condition eliminates both $\mu_{f,-j}$ and $\gamma$, giving $\Sigma_{-j,-j}(w_{f,-j}^{\text{new}} - \allowbreak w_{f,-j}) = \Sigma_{-j,j} w_{fj}$ and therefore $\Delta w_{f,-j} = w_{fj} \Sigma_{-j,-j}^{-1} \Sigma_{-j,j}$, which is equation~\eqref{eq:mv_shift}. When $S \setminus \{j\}$ consists of a single stock $k$, $\Sigma_{-j,-j}^{-1}\Sigma_{-j,j} = \cov(r_k, r_j)/\sigma_k^2 = \allowbreak \rho_{jk}\sigma_j/\sigma_k$.
+
+More generally, suppose the investor maximises expected utility $\E[u(W')]$ over terminal wealth $W' = W_0\big(1 + R_0 + \sum_{\ell \in S} w_{f\ell} R_\ell\big)$, where $R_0$ is the risk-free rate, $u$ is twice continuously differentiable and strictly concave ($u'' < 0$), and $R_\ell$ denotes stock $\ell$'s excess return. For each surviving stock $k \neq j$, the interior first-order condition is $\E[u'(W') R_k] = 0$. Following \citet{FFN26}, totally differentiating this condition around a small forced reduction $\mathrm{d}w_{fj} = -w_{fj}$ while adjusting surviving weights by $\Delta w_{f\ell}$ yields
+\begin{equation}\label{eq:app_eu}
+  \sum_{\ell \neq j} \E\big[-u''(W')\,R_k R_\ell\big]\,\Delta w_{f\ell} = \E\big[-u''(W')\,R_k R_j\big]\,w_{fj}.
+\end{equation}
+Under quadratic utility ($-u''(W')$ constant) and zero mean excess returns to second order, equation~\eqref{eq:app_eu} reduces to the mean-variance system above. Under CRRA utility $u(W') = (W')^{1 - \gamma}/(1 - \gamma)$ evaluated at market wealth $W' \propto 1 + R_m$ (approximating the fund's portfolio return by the aggregate market return $R_m$), marginal-utility curvature $-u''(W') \propto (1 + R_m)^{-(\gamma + 1)}$ places disproportionate weight on severe market downturns, motivating the state-price-weighted similarity measures in Table~\ref{tab:alt_eu}.
+
+\subsection{Two-stage model derivations}\label{app:bench_twostage}
+
+Consider a general separable concentration cost $\lambda^{-1}\sum_{k \in S \cup \{0\}} \psi_\eta(w_k)$ in Stage~2 of equation~\eqref{eq:stage2}, parameterised by the power-divergence family $\psi_\eta(w_k) = \pi_{fk}\frac{(w_k/\pi_{fk})^\eta - 1 - \eta(w_k/\pi_{fk} - 1)}{\eta(\eta - 1)}$ for $\eta > 0$ and reference weights $\pi_{fk} > 0$. As $\eta \to 1$, $\psi_1(w_k) = w_k\log(w_k/\pi_{fk}) - \allowbreak w_k + \allowbreak \pi_{fk}$. Writing $\delta_{fk} \equiv \lambda\mu_{fk} + \log(\pi_{fk}/\pi_{f0})$ with $\delta_{f0} = 0$ and $\sum_{k \in S \cup \{0\}} w_k = 1$, and dropping the additive baseline $-w_k + \pi_{fk}$ when defining $v(S)$ so Stage~1 carries no subset-dependent reference sum, maximising $\sum_{k \in S} w_k\mu_{fk} - \allowbreak \lambda^{-1}\sum_{k \in S \cup \{0\}} w_k\log(w_k/\pi_{fk})$ is identical up to the constant $\lambda^{-1}\log\pi_{f0}$ to equation~\eqref{eq:stage2}. For $\eta \neq 1$, the interior first-order condition between any two surviving holdings $k, m \in S$ requires $(w_k/\pi_{fk})^{\eta - 1} - \allowbreak (w_m/\pi_{fm})^{\eta - 1} = \lambda(\eta - 1)(\mu_{fk} - \mu_{fm})$. Differentiating with respect to the budget multiplier $\nu$ when stock $j$ leaves $S$ yields $\partial \log w_k / \partial \nu \propto (w_k/\pi_{fk})^{1 - \eta}$, so surviving weights scale proportionally across different initial sizes $w_k/\pi_{fk}$ if and only if $\eta = 1$. Evaluating equation~\eqref{eq:stage2} at the logit solution $w_{fk}(S) = \exp(\delta_{fk})/D_S$ and $w_{f0}(S) = 1/D_S$, where $D_S \equiv 1 + \sum_{m \in S} \exp(\delta_{fm})$, gives $\sum_{k \in S} w_{fk}(S)\delta_{fk} - \allowbreak \sum_{k \in S} w_{fk}(S)(\delta_{fk} - \log D_S) + \allowbreak w_{f0}(S)\log D_S = \log D_S$, establishing $v(S) = \lambda^{-1}\log D_S$ in equation~\eqref{eq:stage2_sol}.
+
+Augmenting equation~\eqref{eq:stage2} with the variance penalty $-\frac{\gamma}{2} w_f'\Sigma_S w_f$ over risky inside-asset weights $w_f \in \R^{|S|}$ (with outside cash share $w_{f0} = 1 - \mathbf{1}'w_f > 0$) changes the Stage~2 first-order condition to $\log(w_{fk}/w_{f0}) = \delta_{fk} - \phi(\Sigma_S w_f)_k$ with $\phi = \lambda\gamma$. Implicitly differentiating $F(w_f, \mu_f) \equiv \log w_f - \log w_{f0}\mathbf{1} - \delta_f + \phi\Sigma_S w_f = 0$ with respect to $\mu_f$, using $\partial(\log w_f - \log w_{f0}\mathbf{1})/\partial w_f' = \diag(w_f)^{-1} + w_{f0}^{-1}\mathbf{1}\mathbf{1}' = G_f^{-1}$ by the Sherman-Morrison identity where $G_f = \diag(w_f) - w_f w_f'$ (since $w_{f0} + \mathbf{1}'w_f = 1$), yields $(G_f^{-1} + \phi\Sigma_S)(\partial w_f/\partial\mu_f') = \lambda I$ and hence $\partial w_f/\partial\mu_f' = \lambda(I + \phi G_f\Sigma_S)^{-1} G_f$ (which remains well defined as $w_{f0} \to 0$ and is evaluated at $w_{f0} = 2\%$ in Table~\ref{tab:oriv_bias}).
+
+In Stage~1 with $v(S) = \lambda^{-1}\log D_S$, let $m^* = \arg\max_{m \in U_f \setminus S} \delta_{fm}$. Because $D_{S \setminus \{j\}} = D_S\big(1 - w_{fj}(S)\big)$ and $w_{fm^*} \equiv \exp(\delta_{fm^*}) / \big(D_{S \setminus \{j\}} + \exp(\delta_{fm^*})\big)$, adding $m^*$ to $S \setminus \{j\}$ raises $W_f v(\cdot)$ by $\Delta V_{fj}(m^*) = (W_f/\lambda)\log\big(1 + \exp(\delta_{fm^*})/D_{S \setminus \{j\}}\big) = -(W_f/\lambda)\log(1 - w_{fm^*})$. When $K_f$ is slack and portfolio count is pinned down by $\kappa > 0$, pre-deal optimality requires $(W_f/\lambda)\log\big(1 + \exp(\delta_{fm^*})/D_S\big) < \kappa$, so $m^*$ enters after $j$ delists only if $\kappa / \log\big(1 + \exp(\delta_{fm^*})/[D_S(1 - w_{fj})]\big) \le W_f/\lambda < \kappa / \log\big(1 + \exp(\delta_{fm^*})/D_S\big)$, an interval of width $O(w_{fj})$. When capacity binds ($|S| = K_f$ and $\Delta V_{fj}(m^*) > \kappa$), removing $j$ leaves $|S \setminus \{j\}| = K_f - 1 < K_f$, so adding $m^*$ strictly raises the Stage~1 objective for every $w_{fj} > 0$. If $\delta_{fm}$ is independent of characteristic $z_m$ within $U_f$ ($\E[z_m \mid m \in U_f] = \bar z_f$), the expected excess exposure trade from replacing $j$ with $m^* \in U_f$ satisfies $\E\big[\sum_k (e_{fek}/W_f)(z_k - z_{f,-j}) \mid D_{fe}\big] = w_{fm^*}(\bar z_f - z_{f,-j})$, which depends solely on the pre-deal mandate drift $(\bar z_f - z_{f,-j})$ and carries zero partial loading on the departing target's deviation $(z_j - \bar z_f)$ once $(\bar z_f - z_{f,-j})$ is controlled for.
+
+\section{Intensive-Margin Robustness}\label{ia:int_robust}
+\setcounter{table}{0}\setcounter{figure}{0}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c r @{}}
+\toprule
+Specification or subsample & $w_j$ (\%) $\times\ \rho_{jk}$ & $w_j$ (\%) $\times\ \text{top}_{10\%}$ & Observations \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Panel A: Tighter fixed effects, sampling weights, and breadth matching}} \\
+\quad Lipper style $\times$ stock $\times$ deal FE & $-$0.0090\sym{*} \quad (0.0047) & \phantom{$-$}0.0006 \quad (0.0021) & 8,652,606 \\
+\quad Fund $\times$ stock FE (+ fund $\times$ deal, stock $\times$ deal FE) & $-$0.0076\sym{**} \quad (0.0035) & $-$0.0013 \quad (0.0014) & 6,980,322 \\
+\quad Inverse-probability sampling weights (IPW) & $-$0.0178\sym{***} \quad (0.0047) & $-$0.0043\sym{**} \quad (0.0018) & 11,493,746 \\
+\quad Equal-probability random subsample ($\le 60$ holdings) & $-$0.0099\sym{***} \quad (0.0032) & $-$0.0016 \quad (0.0014) & 8,272,333 \\
+\quad Pre-deal breadth $N_{f,0}$ bin $\times$ stock $\times$ deal FE & $-$0.0078 \quad (0.0062) & \phantom{$-$}0.0004 \quad (0.0024) & 7,352,489 \\
+\addlinespace[4pt]
+\multicolumn{4}{@{}l}{\textit{Panel B: Fund style, concentration, and target-stake subsamples}} \\
+\quad Diversified equity funds & $-$0.0112\sym{***} \quad (0.0034) & $-$0.0020 \quad (0.0014) & --- \\
+\quad Sector funds & $-$0.0191\sym{**} \quad (0.0096) & $-$0.0047 \quad (0.0032) & --- \\
+\quad Mixed-asset and alternative funds & $-$0.0089 \quad (0.0105) & \phantom{$-$}0.0028 \quad (0.0042) & --- \\
+\quad Quantitative funds (by fund name) & \phantom{$-$}0.0270 \quad (0.0203) & \phantom{$-$}0.0050 \quad (0.0081) & --- \\
+\quad Top tercile of portfolio concentration (HHI) & $-$0.0094\sym{**} \quad (0.0041) & $-$0.0009 \quad (0.0017) & --- \\
+\quad Lower two terciles of concentration & $-$0.0157\sym{***} \quad (0.0046) & $-$0.0039\sym{**} \quad (0.0020) & --- \\
+\quad Large target stakes ($w_j \ge 2\%$) & $-$0.0101\sym{***} \quad (0.0036) & $-$0.0010 \quad (0.0014) & --- \\
+\quad Moderate target stakes ($0 < w_j < 2\%$) & $-$0.0159\sym{***} \quad (0.0052) & $-$0.0045\sym{**} \quad (0.0021) & --- \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:controls_hetero}{\color{ChadRed}\bfseries Tighter fixed effects and fund-level heterogeneity on continuing holdings.}\\
+{\small Robustness of equation~\eqref{eq:reg} in the main CRSP active US equity mutual fund sample (2002--2024). Panel A interacts stock-by-deal fixed effects with Lipper objective classes, adds fund-by-stock fixed effects, reweights observations by inverse-probability Horvitz-Thompson sampling weights ($1$ for same-SIC2 peers and $\max\{1, M_{fe}/60\}$ for out-of-industry holdings), restricts to the equal-probability random draw of up to 60 holdings per fund-deal, or interacts stock-by-deal fixed effects with eight pre-deal holding-count ($N_{f,0}$) bins. Panel B splits target-holder interactions across fund categories, pre-deal portfolio HHI terciles, and pre-deal target weight $w_j$ cutoffs (estimated on the 13,155,689-observation baseline panel). Deal-level Bayesian bootstrap standard deviations (9,999 replications) are in parentheses for Panel A row~1 and Panel B; two-way clustered standard errors by deal and fund are in parentheses for Panel A rows~2 through~5. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r r c c @{}}
+\toprule
+Stock group $G$ & \shortstack[r]{Pre-deal logit\\share $\bar z_G$} & \shortstack[r]{Actual dollar\\share $\bar z_G + \gamma_G$} & \shortstack[c]{Excess diversion\\$\gamma_G$ (SD)} & \shortstack[c]{Normalised share\\$\gamma_G / (1 - \bar z_G)$ [95\% CI]} \\
+\midrule
+Top decile of $\rho_{jk}$ & 0.158 & 0.102 & $-$0.057\sym{***} \quad (0.021) & $-$0.068 \enspace [$-$0.118, $-$0.018] \\
+Top 5\% of $\rho_{jk}$ & 0.090 & 0.050 & $-$0.040\sym{**} \quad (0.016) & $-$0.044 \enspace [$-$0.080, $-$0.010] \\
+Same 2-digit SIC industry & 0.115 & 0.130 & \phantom{$-$}0.015 \quad (0.016) & \phantom{$-$}0.017 \enspace [$-$0.019, \phantom{$-$}0.051] \\
+Same 3-digit SIC industry & 0.082 & 0.110 & \phantom{$-$}0.027\sym{**} \quad (0.011) & \phantom{$-$}0.030 \enspace [\phantom{$-$}0.007, \phantom{$-$}0.053] \\
+Same size quintile & 0.457 & 0.481 & \phantom{$-$}0.024 \quad (0.029) & \phantom{$-$}0.044 \enspace [$-$0.063, \phantom{$-$}0.147] \\
+Same book-to-market quintile & 0.263 & 0.237 & $-$0.026 \quad (0.029) & $-$0.036 \enspace [$-$0.113, \phantom{$-$}0.042] \\
+Same momentum quintile & 0.221 & 0.137 & $-$0.084\sym{***} \quad (0.028) & $-$0.108 \enspace [$-$0.180, $-$0.038] \\
+Same market-beta quintile & 0.191 & 0.137 & $-$0.054\sym{**} \quad (0.025) & $-$0.067 \enspace [$-$0.129, $-$0.005] \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:diversion}{\color{ChadRed}\bfseries Complete-portfolio dollar diversion ratios.}\\
+{\small Dollar diversion across 107,976 complete holder portfolios in the main CRSP active US equity mutual fund sample, following \citet{CM21}. For each stock group $G$, $\bar z_G$ is $G$'s pre-deal share of the continuing portfolio (the proportional logit benchmark), $\bar z_G + \gamma_G$ is the estimated share of reinvested target dollars flowing into $G$, $\gamma_G$ is excess diversion above proportional scaling (Bayesian bootstrap standard deviations in parentheses), and $\gamma_G / (1 - \bar z_G)$ normalises excess diversion between $0$ (logit IIA) and $1$ (100\% full diversion into $G$, with 95\% confidence intervals in brackets). $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c @{}}
+\toprule
+ & \multicolumn{2}{c}{Dependent variable} \\
+\cmidrule(lr){2-3}
+Joint regressor (interacted with $w_j$ \%) & $\Delta\log q$ (continuing) & Full position exit \\
+\midrule
+60-month return correlation $\rho_{jk}$ & $-$0.0158\sym{***} \quad (0.0037) & $-$0.0113\sym{***} \quad (0.0027) \\
+Same market-cap quintile & \phantom{$-$}0.0034\sym{**} \quad (0.0014) & $-$0.0011 \quad (0.0010) \\
+Same book-equity quintile & \phantom{$-$}0.0004 \quad (0.0012) & \phantom{$-$}0.0003 \quad (0.0009) \\
+Same book-to-market quintile & $-$0.0010 \quad (0.0012) & $-$0.0054\sym{***} \quad (0.0008) \\
+Same profitability quintile & $-$0.0015 \quad (0.0012) & \phantom{$-$}0.0002 \quad (0.0008) \\
+Same investment quintile & $-$0.0009 \quad (0.0011) & \phantom{$-$}0.0005 \quad (0.0008) \\
+Same dividend-to-book quintile & $-$0.0025\sym{**} \quad (0.0011) & $-$0.0056\sym{***} \quad (0.0008) \\
+Same momentum quintile & $-$0.0014 \quad (0.0011) & $-$0.0030\sym{***} \quad (0.0009) \\
+Same market-beta quintile & $-$0.0015 \quad (0.0012) & $-$0.0005 \quad (0.0008) \\
+Same 2-digit SIC industry & $-$0.0003 \quad (0.0023) & $-$0.0011 \quad (0.0017) \\
+Same 3-digit SIC industry & \phantom{$-$}0.0035 \quad (0.0028) & $-$0.0066\sym{***} \quad (0.0020) \\
+\midrule
+Fund $\times$ deal and stock $\times$ deal FE & Yes & Yes \\
+Observations & 10,039,701 & 12,561,416 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:nests}{\color{ChadRed}\bfseries Joint characteristic and industry nests on continuing shares and exits.}\\
+{\small Joint regressions of log continuing share growth $\Delta\log q_{fek}$ and a full-exit indicator on pre-deal target weight $w_{fj}$ (in \%) interacted simultaneously with $\rho_{jk}$ and indicators for sharing the acquired stock's CRSP characteristic quintiles and two- and three-digit SIC industries. Deal-level Bayesian bootstrap standard deviations (9,999 replications) are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c r @{}}
+\toprule
+Specification & Without controls & With controls & Observations \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Panel A: Rebalancing controls and pre-announcement placebos (OLS)}} \\
+\quad Merger window: $w_j$ (\%) $\times\ \rho_{jk}$ & $-$0.0122\sym{***} \enspace (0.0033) & $-$0.0037 \enspace (0.0035) & 13,155,689 \\
+\quad Merger window: $w_j$ (\%) $\times\ \text{top}_{10\%}$ & $-$0.0022 \enspace (0.0013) & \phantom{$-$}0.0022\sym{*} \enspace (0.0013) & 13,155,689 \\
+\quad Merger window: $w_j[\cov(r_k, r_j) - \cov(r_k, r_{p,-j})]$ & \phantom{$-$}9.66\sym{***} \enspace (1.85) & $-$0.37 \enspace (1.65) & 13,155,689 \\
+\quad Merger window: predetermined controls only & --- & $-$0.92 \enspace (1.66) & 13,155,689 \\
+\quad Merger window: non-$w_j$ controls ($w_{fk0}, \log w_{fk0}$, $N_{f,0}^{-1}$ int.) & --- & \phantom{$-$}0.34 \enspace (1.68) & 13,155,689 \\
+\quad Merger window: $w_j\cov(r_k, r_j)$ (with $w_j\cov(r_k, r_{p,-j})$) & \phantom{$-$}7.51\sym{***} \enspace (1.76) & \phantom{$-$}0.18 \enspace (1.68) & 13,155,689 \\
+\quad Pre-announcement window: $w_j[\cov(r_k, r_j) - \cov(r_k, r_{p,-j})]$ & $-$2.90\sym{***} \enspace (1.06) & $-$0.86 \enspace (1.04) & 9,939,607 \\
+\addlinespace[4pt]
+\multicolumn{4}{@{}l}{\textit{Panel B: Split-sample IV (ORIV) and alternative return windows}} \\
+\quad 30-month pre-deal half A (OLS, $w_j$ \% $\times\ \rho_{jk}$) & $-$0.0036 \enspace (0.0028) & --- & 11,749,895 \\
+\quad 30-month pre-deal half B (OLS, $w_j$ \% $\times\ \rho_{jk}$) & $-$0.0098\sym{***} \enspace (0.0027) & --- & 11,749,895 \\
+\quad Split-sample ORIV average ($w_j$ \% $\times\ \rho_{jk}$) & $-$0.0453\sym{***} \enspace (0.0154) & $-$0.0159 \enspace (0.0163) & 11,749,895 \\
+\quad Daily 252-day correlation (OLS, $w_j$ \% $\times\ \rho_{jk}$) & $-$0.0069 \enspace (0.0054) & --- & 13,147,880 \\
+\quad Daily 252-day $\rho_{jk}$ instrumented by 60-month $\rho_{jk}$ & $-$0.0520\sym{***} \enspace (0.0144) & --- & 13,147,880 \\
+\quad Three-factor-model correlation (OLS, $w_j$ \% $\times\ \rho_{jk}$) & $-$0.0097\sym{*} \enspace (0.0055) & --- & 13,155,689 \\
+\quad Split-sample ORIV average ($\phi$ on $w_j\cov(r_k, r_j)$) & 80.94\sym{***} \enspace (15.67) & 18.48 \enspace (15.05) & 11,749,895 \\
+\quad Split-sample ORIV, predetermined controls only ($\phi$) & --- & 12.10 \enspace (15.06) & 11,749,895 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:rebal_oriv}{\color{ChadRed}\bfseries Rebalancing controls, pre-announcement placebos, and split-sample IV for covariance noise.}\\
+{\small Regressions of log continuing share growth $\Delta\log q_{fek}$ with fund-by-deal and stock-by-deal fixed effects in the main CRSP active US equity mutual fund sample. Panel A compares estimates with and without position-level rebalancing controls ($w_{fk0}$, $\log w_{fk0}$, and interactions of $w_{fj}$ with $w_{fk0}$, $\log w_{fk0}$, $w_{fk0}\cov(r_k, r_{p,-j})$, and stock $k$'s merger-window return; also shown with predetermined controls only and with non-$w_j$ concentration interactions $N_{f,0}^{-1} w_{fk0}$ and $N_{f,0}^{-1}\log w_{fk0}$) in the merger window ($r_0$ to $r_1$) and the pre-announcement placebo window (from the fund's latest report up to 200 days before $r_0$ to $r_0$, 9,939,607 observations). Panel B reports split-sample instrumental variables (ORIV; \citealp{GSY19}) splitting the 60 pre-announcement months into two non-overlapping 30-month halves (instrumenting $w_{fj}\cov(r_k, r_j)$ and $w_{fj}\cov(r_k, r_{p,-j})$ separately across halves), alongside daily 252-day and three-factor-model return correlations; the controlled ORIV point estimate for $\phi$ ($18.48$) has a 95\% confidence interval of $[$-$10.82, 48.15]$. Deal-level Bayesian bootstrap standard deviations (9,999 replications; two-way clustered standard errors for the pre-announcement window rows) are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+When we estimate equation~\eqref{eq:phi_reg} without position-level controls $X_{fek}$ in Table~\ref{tab:rebal_oriv}, we obtain $\hat\phi = 9.66$. However, the positive estimate is mostly due to ordinary portfolio rebalancing, since funds routinely trim positions that have drifted toward high weights (and replacing the $w_{fj}$ interactions with predetermined concentration controls $N_{f,0}^{-1}w_{fk0}$ and $N_{f,0}^{-1}\log w_{fk0}$ likewise yields $\hat\phi = 0.34$, SE $1.68$). To see this, if we run the same regression before deal announcement we mechanically get a spurious coefficient of $-2.90$ in Panel~A of Table~\ref{tab:rebal_oriv} (opposite in sign because weights at $r_0$ open the merger window and close the pre-announcement window), which drops to $-0.86$ (SE $1.04$) once $X_{fek}$ enters. A separate concern is that 60-month sample covariances are noisy estimates of the covariances investors actually use, which would bias OLS toward zero. We correct this issue by using the split-sample instrumental variables (ORIV) estimator of \citet{GSY19}. We divide the 60 pre-announcement months into two non-overlapping 30-month halves and compute the target and portfolio covariances separately in each half. Each half then instruments for the other alongside the rebalancing controls, and averaging the two IV estimates across $11.75$ million observations in Panel~B of Table~\ref{tab:rebal_oriv} gives $\hat\phi = 18.5$, insignificantly different from zero (95\% upper bound $\phi = 48.15$). Evaluating the perturbed-logit demand Jacobian across the 375 target-holder portfolios from Table~\ref{tab:oriv_bias} shows that the median own-price elasticity bias is $0.4\%$ under uncontrolled OLS ($\hat\phi = 9.66$, $2.8\%$ at the 90th percentile), $0.8\%$ at the ORIV point estimate ($\hat\phi = 18.5$, $5.3\%$ at the 90th percentile), and $2.1\%$ at the 95\% ORIV upper bound ($\phi = 48.15$, $12.4\%$ at the 90th percentile).
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l l c @{}}
+\toprule
+Similarity measure $S_{jk}$ & Pre-announcement 60-month construction & \shortstack[c]{Median rank\\corr.\ with $\rho_{jk}$} \\
+\midrule
+Physical correlation ($\rho_{jk}$) & Unweighted monthly return correlation of $j$ and $k$ & 1.000 \\
+Down-market correlation & Correlation in bottom third of CRSP market-return months & 0.560 \\
+CRRA bad-state overlap ($\gamma = 5$) & Return correlation weighted by $(1 + R_{m,t})^{-6}$ & 0.967 \\
+CRRA bad-state overlap ($\gamma = 10$) & Return correlation weighted by $(1 + R_{m,t})^{-11}$ & 0.896 \\
+Arrow-Debreu 5-state profile & Mean-return correlation across 5 market quintiles ($\gamma = 5$ weights) & 0.337 \\
+Joint-crash overlap & Share of $j$'s 5 worst months in which $k$ is in its own 5 worst months & 0.346 \\
+Merton ICAPM covariance & $\beta_{j,\text{mac}}'\Omega_{\text{mac}}\beta_{k,\text{mac}}$ across 10Y rate, term, Baa$-$Aaa, and log VIX & 0.400 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:badstate_defs}{\color{ChadRed}\bfseries Definitions and rank correlations of bad-state and macro similarity measures.}\\
+{\small Construction of the 60-month pre-announcement similarity measures estimated in Table~\ref{tab:alt_eu} (requiring at least 24 overlapping return months, 36 months for ICAPM state-variable regressions) and their median within-deal Spearman rank correlations with unweighted physical return correlation $\rho_{jk}$ across deals in the main CRSP sample.}}
+\end{table}
+
+\section{Alternative Substitutes, Benchmarking, and Other Shocks}\label{ia:shocks}
+\setcounter{table}{0}\setcounter{figure}{0}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l l c r @{}}
+\toprule
+Substitute definition & Outcome and regressor & Estimate (SE) & Observations \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Panel A: High-spanning pairs, characteristics, and ESG proximity ($\Delta\log q_{fek}$)}} \\
+\quad Near-twin pairs ($\rho_{jk} \ge 0.60$) & $w_j$ (\%) $\times\ \1\{\rho_{jk} \ge 0.60\}$ (161,527 holder pairs) & $-$0.0006 \enspace (0.0032) & 11,493,746 \\
+\quad Near-twin pairs ($\rho_{jk} \ge 0.70$) & $w_j$ (\%) $\times\ \1\{\rho_{jk} \ge 0.70\}$ (34,910 holder pairs) & $-$0.0018 \enspace (0.0051) & 11,493,746 \\
+\quad High-spanning menus & $w_j$ (\%) $\times\ \rho_{jk} \times \text{top-quartile target } R^2_j$ & $-$0.0061 \enspace (0.0072) & 11,493,746 \\
+\quad 6-characteristic cosine & $w_j$ (\%) $\times\ \cos(x_j, x_k)$ (size, B/M, prof., inv., mom., $\beta$) & $-$0.0012 \enspace (0.0016) & 8,955,899 \\
+\quad MSCI ESG proximity & $w_j$ (\%) $\times\ \text{std.}(-|\text{ESG}_k - \text{ESG}_j|)$ & $-$0.0016\sym{**} \enspace (0.0006) & 4,621,212 \\
+\addlinespace[4pt]
+\multicolumn{4}{@{}l}{\textit{Panel B: Publicly listed US acquirers (672 cash acquisitions)}} \\
+\quad All listed-acquirer deals & Excess share of proceeds to acquirer on $w_j/(1 - w_j)$ & $-$0.0024 \enspace (0.0036) & 82,595 \\
+\quad Large target vs.\ acquirer & Excess share of proceeds (above-median $ME_j / ME_{\text{acq}}$) & \phantom{$-$}0.0075\sym{**} \enspace (0.0036) & 82,595 \\
+\quad Small target vs.\ acquirer & Excess share of proceeds (below-median $ME_j / ME_{\text{acq}}$) & $-$0.0177\sym{**} \enspace (0.0069) & 82,595 \\
+\quad Unheld acquirer initiation & New-entry indicator on $w_j$ (\%) & $-$0.0036\sym{**} \enspace (0.0015) & 68,566 \\
+\quad Already-held acquirer shares & Continuing $\Delta\log q$ in acquirer on $w_j$ (\%) & \phantom{$-$}0.0167 \enspace (0.0142) & 12,178 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:alt_substitutes}{\color{ChadRed}\bfseries Alternative substitute definitions and publicly listed acquirers.}\\
+{\small Panel A estimates equation~\eqref{eq:reg} on continuing holdings using indicators for near-twin correlations ($\rho_{jk} \ge 0.60$ or $0.70$), interactions with top-quartile target return-spanning $R^2_j$ (the share of target return variance explained by the fund's other holdings under the three-factor covariance model, with the top quartile taken across all fund-deals and missing values coded as low-spanning), cosine similarity across six cross-sectionally standardised pre-announcement characteristics, and within-deal standardised MSCI industry-adjusted ESG score proximity, with two-way clustered standard errors by deal and fund in parentheses. Panel B examines 672 cash acquisitions in which the acquirer is a publicly listed US firm, reporting excess dollar diversion into the acquirer above its $0.34\%$ pre-deal logit portfolio share alongside acquirer initiation and continuing-share slopes (deal-level Bayesian bootstrap standard deviations across 9,999 replications in parentheses). $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c @{}}
+\toprule
+ & \multicolumn{3}{c}{Dependent variable: $\Delta\log q_{fek}$} \\
+\cmidrule(lr){2-4}
+ & Separate weights & Active weight & Top decile \\
+ & (1) & (2) & (3) \\
+\midrule
+$w_j$ (\%) $\times\ \rho_{jk}$ & $-$0.0113\sym{***} &  &  \\
+ & (0.0032) &  &  \\[3pt]
+$b_j$ (\%) $\times\ \rho_{jk}$ & $-$0.0214 &  &  \\
+ & (0.0208) &  &  \\[3pt]
+$(w_j - b_j)$ (\%) $\times\ \rho_{jk}$ &  & $-$0.0115\sym{***} &  \\
+ &  & (0.0033) &  \\[3pt]
+$w_j$ (\%) $\times\ \text{top}_{10\%}$ &  &  & $-$0.0019 \\
+ &  &  & (0.0014) \\[3pt]
+$b_j$ (\%) $\times\ \text{top}_{10\%}$ &  &  & $-$0.0045 \\
+ &  &  & (0.0070) \\
+\midrule
+Fund $\times$ deal FE & Yes & Yes & Yes \\
+Stock $\times$ deal FE & Yes & Yes & Yes \\
+Observations & 11,493,746 & 11,493,746 & 11,493,746 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:bench}{\color{ChadRed}\bfseries Peer-benchmark weights and active target exposure.}\\
+{\small Regressions of log split-adjusted continuing share growth $\Delta\log q_{fek}$ from $r_0$ to $r_1$ separating fund $f$'s pre-deal target weight $w_{fj}$ from its leave-one-out Lipper objective peer-group benchmark weight $b_j$ (in \%) in the main CRSP active US equity mutual fund sample (2002--2024). Columns (1) and (3) include $w_j$ and $b_j$ interactions separately for continuous $\rho_{jk}$ and the within-deal top decile $\text{top}_{10\%}$. Column (2) interacts $\rho_{jk}$ directly with active target weight $w_j - b_j$. Standard errors two-way clustered by deal and fund are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c r @{}}
+\toprule
+ & \multicolumn{2}{c}{Continuing $\Delta\log q_{fek}$} & Full exit & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}
+Portfolio shock & $w_i$ (\%) $\times\ \rho_{ik}$ & $w_i$ (\%) $\times\ \text{top}_{10\%}$ & $w_i$ (\%) $\times\ \rho_{ik}$ & Continuing obs. \\
+ & (1) & (2) & (3) & (4) \\
+\midrule
+524 IPO purchases (4,898 fund-events) & \phantom{$-$}0.0049 & $-$0.0041 & $-$0.0274\sym{**} & 2,533,774 \\
+ & (0.0178) & (0.0061) & (0.0125) & \\[3pt]
+2,316 voluntary full exits (9,175 fund-events) & \phantom{$-$}0.0013 & \phantom{$-$}0.0003 & \phantom{$-$}0.0043\sym{***} & 9,514,385 \\
+ & (0.0023) & (0.0009) & (0.0015) & \\[3pt]
+391 S\&P 500 additions (82,409 fund-events) & $-$0.0036\sym{*} & $-$0.0005 & $-$0.0084\sym{***} & 6,214,662 \\
+ & (0.0021) & (0.0007) & (0.0016) & \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:other_events}{\color{ChadRed}\bfseries Continuing-holdings substitution around IPO purchases, voluntary exits, and S\&P 500 additions.}\\
+{\small Estimates of equation~\eqref{eq:reg} (with fund-by-event and stock-by-event fixed effects) on continuing holdings and full position exits around three non-merger portfolio shocks in CRSP active US equity mutual funds (2002--2024). Row 1 examines funds initiating a newly listed IPO (mean post-entry stake $w_i = 0.28\%$ at $r_1$; 2,825,768 total pre-event observations in column~3). Row 2 examines funds voluntarily liquidating an entire non-delisted position of $w_i \ge 0.5\%$ (mean stake $1.33\%$; 10,919,294 observations in column~3). Row 3 examines pre-event holders around S\&P 500 index additions (mean stake $1.03\%$), where $46.5\%$ of holders sell shares into index-fund demand (7,177,104 observations in column~3). Standard errors two-way clustered by event and fund are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+\section{Extensive-Margin Validation}\label{ia:ext_valid}
+\setcounter{table}{0}\setcounter{figure}{0}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c c c @{}}
+\toprule
+ & Market & SMB & HML & Log size & Industry & $\zeta^{\text{sys}}$ & $\zeta^{\text{res}}$ \\
+ & (1) & (2) & (3) & (4) & (5) & (6) & (7) \\
+\midrule
+Mutual funds, $r_0$ to $r_1$ & \phantom{$-$}0.444\sym{***} & \phantom{$-$}0.234\sym{***} & \phantom{$-$}0.346\sym{***} & \phantom{$-$}0.086 & \phantom{$-$}0.051\sym{***} & \phantom{$-$}0.190\sym{***} & \phantom{$-$}0.013 \\
+ & (0.065) & (0.060) & (0.072) & (0.076) & (0.014) & (0.058) & (0.035) \\[3pt]
+Mutual funds, pre-period placebo & $-$0.158\sym{***} & $-$0.150\sym{***} & $-$0.153\sym{***} & $-$0.142\sym{***} & $-$0.009 & $-$0.066\sym{*} & \phantom{$-$}0.041\sym{**} \\
+ & (0.038) & (0.032) & (0.035) & (0.038) & (0.008) & (0.037) & (0.019) \\[3pt]
+13F institutions, $r_0$ to $r_1$ & \phantom{$-$}0.239\sym{***} & \phantom{$-$}0.217\sym{***} & \phantom{$-$}0.293\sym{***} & \phantom{$-$}0.219\sym{***} & \phantom{$-$}0.032\sym{***} & \phantom{$-$}0.161\sym{***} & \phantom{$-$}0.000 \\
+ & (0.045) & (0.050) & (0.054) & (0.041) & (0.010) & (0.033) & (0.016) \\[3pt]
+13F institutions, pre-period placebo & $-$0.073\sym{**} & $-$0.045\sym{*} & $-$0.008 & $-$0.017 & $-$0.000 & $-$0.023 & \phantom{$-$}0.037\sym{***} \\
+ & (0.029) & (0.027) & (0.029) & (0.021) & (0.006) & (0.025) & (0.012) \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:exposure_13f}{\color{ChadRed}\bfseries Portfolio-level factor and target-payoff regressions in mutual funds and Form 13F.}\\
+{\small Estimates of equation~\eqref{eq:factor_reg} summing total excess trades $\sum_k (e_{fek}/W_f)(z_k - z_{f,-j})$ (continuing holdings plus new buys, with deal fixed effects) across Fama-French factor betas, log market capitalisation, two-digit SIC industry indicators, systematic target return comovement $\zeta^{\text{sys}}$ (using portfolio-demeaned $\beta_j - \beta_{f,-j}$ in three-factor covariance with target $j$), and residual target return comovement $\zeta^{\text{res}}$ (using un-demeaned $\beta_j$ in three-factor covariance with target $j$). Sample sizes are 247,035 ($r_0$ to $r_1$) and 231,313 (pre-period) for CRSP active mutual funds, and 273,689 ($r_0$ to $r_1$) and 268,807 (pre-period) for Form 13F institutions. Deal-level Bayesian bootstrap standard deviations (9,999 replications) are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c c c @{}}
+\toprule
+ & Market & SMB & HML & Log size & Industry & $\zeta^{\text{sys}}$ & $\zeta^{\text{res}}$ \\
+ & (1) & (2) & (3) & (4) & (5) & (6) & (7) \\
+\midrule
+Investment companies (3,200) & $-$0.037 & 0.252 & 1.241 & $-$0.324 & 0.155 & 0.370 & $-$0.097 \\
+ & (0.376) & (0.522) & (0.911) & (0.457) & (0.129) & (0.618) & (0.181) \\[3pt]
+Investment advisers (49,076) & \phantom{$-$}0.159\sym{*} & 0.218\sym{***} & 0.401\sym{***} & \phantom{$-$}0.175\sym{***} & 0.019 & 0.247\sym{***} & \phantom{$-$}0.048\sym{*} \\
+ & (0.082) & (0.065) & (0.106) & (0.063) & (0.021) & (0.041) & (0.025) \\[3pt]
+Banks and insurers (22,782) & \phantom{$-$}0.247 & 0.232 & 0.112 & \phantom{$-$}0.136\sym{***} & 0.043 & 0.542\sym{**} & \phantom{$-$}0.237\sym{*} \\
+ & (0.222) & (0.215) & (0.085) & (0.049) & (0.029) & (0.259) & (0.140) \\[3pt]
+Other / unclassified (133,304) & \phantom{$-$}0.262\sym{***} & 0.221\sym{***} & 0.278\sym{***} & \phantom{$-$}0.257\sym{***} & 0.034\sym{***} & 0.133\sym{***} & $-$0.011 \\
+ & (0.048) & (0.058) & (0.058) & (0.061) & (0.011) & (0.037) & (0.018) \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:exposure_types}{\color{ChadRed}\bfseries Form 13F factor and target-payoff regressions by Thomson institution type.}\\
+{\small Estimates of equation~\eqref{eq:factor_reg} across Form 13F target holders (208,362 holder observations) split by legacy Thomson s34 institution type codes (observation counts in row labels). Deal-level Bayesian bootstrap standard deviations (9,999 replications) are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c @{}}
+\toprule
+ & \multicolumn{3}{c}{Pre-announcement style horse race ($r < r_0$)} & \multicolumn{2}{c}{Drift-controlled target split} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Exposure dimension $z$ & Target vs.\ style & 3-year past buys & Lipper peers & Typical ($\theta_{\text{typ}}$) & Atypical ($\theta_{\text{atyp}}$) \\
+ & (1) & (2) & (3) & (4) & (5) \\
+\midrule
+Market beta & 0.109\sym{**} & 0.184\sym{*} & 1.240\sym{***} & 0.284\sym{***} & \phantom{$-$}0.491\sym{***} \\
+ & (0.045) & (0.108) & (0.216) & (0.077) & (0.092) \\[3pt]
+Size loading (SMB) & 0.122\sym{***} & 0.278\sym{**} & 0.346\sym{*} & 0.220\sym{***} & \phantom{$-$}0.055 \\
+ & (0.042) & (0.141) & (0.187) & (0.071) & (0.077) \\[3pt]
+Value loading (HML) & 0.096\sym{**} & 0.058 & 0.539\sym{*} & 0.399\sym{***} & \phantom{$-$}0.082 \\
+ & (0.047) & (0.152) & (0.306) & (0.080) & (0.110) \\[3pt]
+Log market-cap quintile & 0.081\sym{*} & 0.439\sym{***} & 0.137 & 0.099 & $-$0.078 \\
+ & (0.042) & (0.117) & (0.113) & (0.065) & (0.093) \\[3pt]
+Book-to-market quintile & 0.202\sym{***} & 0.307\sym{*} & 1.064\sym{***} & 0.417\sym{***} & \phantom{$-$}0.237\sym{**} \\
+ & (0.060) & (0.184) & (0.172) & (0.093) & (0.097) \\[3pt]
+Operating profitability quintile & 0.214\sym{***} & 0.487\sym{***} & 0.400\sym{**} & 0.449\sym{***} & \phantom{$-$}0.317\sym{***} \\
+ & (0.042) & (0.128) & (0.163) & (0.067) & (0.078) \\[3pt]
+Momentum quintile & 0.148\sym{***} & 0.580\sym{***} & 1.296\sym{***} & 0.617\sym{***} & \phantom{$-$}0.060 \\
+ & (0.053) & (0.129) & (0.219) & (0.103) & (0.109) \\
+\midrule
+Deal fixed effects & Yes & Yes & Yes & Yes & Yes \\
+Observations (range) & \multicolumn{3}{c}{175,883 to 202,313} & \multicolumn{2}{c}{203,725 to 234,407} \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:atypical}{\color{ChadRed}\bfseries Pre-announcement style horse race and drift-controlled atypical-target estimates.}\\
+{\small All specifications compute two-year pre-announcement fund style $\bar z_{f,\text{pre}}$ across reports strictly before $r_0$ excluding target $j$, matching Figure~\ref{fig:atypical_flip}. Columns (1) through (3) regress excess exposure changes from post-deal initiations $\sum_{k \in \text{new}} (e_{fek}/W_f)(z_k - z_{f,-j})$ (with deal fixed effects) simultaneously on $w_{fj}(z_j - \bar z_{f,\text{pre}})$ (column~1), $w_{fj}(\bar z^{\text{init}}_{f,\text{pre}} - z_{f,-j})$ from the fund's own initiations over the prior three years (column~2), and $w_{fj}(\bar z^{\text{peer}}_{fe} - z_{f,-j})$ from leave-one-out Lipper peer holdings (column~3), alongside $w_{fj}(\bar z_{f,\text{pre}} - z_{f,-j})$ and the uninteracted gaps $(\bar z_{f,\text{pre}} - z_{f,-j})$, $(\bar z^{\text{init}}_{f,\text{pre}} - z_{f,-j})$, and $(\bar z^{\text{peer}}_{fe} - z_{f,-j})$. Columns (4) and (5) report the typical ($\theta_{\text{typ}}$) and atypical ($\theta_{\text{atyp}}$) slope estimates from equation~\eqref{eq:atypical} controlling for continuous pre-deal style drift $(\bar z_{f,\text{pre}} - z_{f,-j})$. Standard errors two-way clustered by deal and fund are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l l c r @{}}
+\toprule
+\multicolumn{4}{@{}l}{\textit{Panel A: Stake invariance of count refill, within-fund sizing, and takeover congestion}} \\
+\midrule
+Outcome & Sample and regressor (with deal and fund FE) & Estimate (SE) & Obs. \\
+\midrule
+New initiations $N^{\text{ent}}_{fe}$ & Focused holders ($w_{fj} > 0$), on $w_{fj}$ (\%) & \phantom{$-$}0.075 \enspace (0.086) & 18,935 \\
+New initiations $N^{\text{ent}}_{fe}$ & Focused holders ($w_{fj} > 0$), on slot units $w_{fj} N_{f,0}$ & \phantom{$-$}0.167 \enspace (0.148) & 18,935 \\
+Net count change $\Delta N_{fe}$ & Focused holders ($w_{fj} > 0$), on $w_{fj}$ (\%) & \phantom{$-$}0.038 \enspace (0.072) & 18,935 \\
+Net count change $\Delta N_{fe}$ & Focused holders ($w_{fj} > 0$), on slot units $w_{fj} N_{f,0}$ & $-$0.034 \enspace (0.128) & 18,935 \\
+Other exits $N^{\text{oth,ex}}_{fe}$ & Focused holders ($w_{fj} > 0$), on $w_{fj}$ (\%) & \phantom{$-$}0.037 \enspace (0.075) & 18,935 \\
+Other exits $N^{\text{oth,ex}}_{fe}$ & Focused holders ($w_{fj} > 0$), on slot units $w_{fj} N_{f,0}$ & \phantom{$-$}0.200 \enspace (0.133) & 18,935 \\
+New-buy weight $w^{\text{new}}_{fe}$ (\%) & Holders w/ entry, on pre-deal entry weight $w^{\text{init,pre}}_f$ & \phantom{$-$}0.377\sym{***} \enspace (0.022) & 99,828 \\
+New-buy weight $w^{\text{new}}_{fe}$ (\%) & Holders w/ entry, on lost target weight $w_{fj}$ (\%) & \phantom{$-$}0.066\sym{***} \enspace (0.004) & 99,828 \\
+Count change $\Delta N_{fr}$ & Fund-report windows ($r_1$, fund FE), on $n^2_{\text{lost}}$ & $-$0.171 \enspace (0.150) & 132,514 \\
+Other exits $N^{\text{oth,ex}}_{fe}$ & Focused stock mergers, $\1\{w_{fj} > 0\} \times \1\{\text{held acq.}\}$ & $-$0.972\sym{**} \enspace (0.427) & 37,915 \\
+Other exits $N^{\text{oth,ex}}_{fe}$ & Focused stock mergers, $\1\{w_{fj} > 0\} \times \1\{\text{unheld acq.}\}$ & $-$0.181 \enspace (0.203) & 37,915 \\
+\bottomrule
+\end{tabular*}
+
+\vspace{6pt}
+
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c @{}}
+\toprule
+\multicolumn{5}{@{}l}{\textit{Panel B: Non-acquirer stock initiations in 507 cash-free 100\%-stock mergers (deal and fund FE)}} \\
+\midrule
+ & Pre-deal acquirer & Size-mandate fit & Realised cash (OLS) & Pre-deal IV (2SLS) \\
+ & (1) & (2) & (3) & (4) \\
+\midrule
+$w_{fj} \times \1\{\text{held acquirer at } r_0\}$ & \phantom{$-$}0.686 &  &  &  \\
+ & (0.516) &  &  &  \\[3pt]
+$w_{fj} \times \1\{\text{unheld acquirer at } r_0\}$ & $-$0.083 &  &  &  \\
+ & (0.273) &  &  &  \\[3pt]
+$w_{fj} \times \1\{|q^{\text{ME}}_{\text{acq}} - \bar q^{\text{ME}}_{f,0}| \le 1\}$ &  & 0.102 &  &  \\
+ &  & (0.271) &  &  \\[3pt]
+Unabsorbed target stake &  &  & 0.540\sym{*} & 0.045 \\
+ &  &  & (0.322) & (0.414) \\
+\midrule
+Observations & 68,035 & 66,974 & 68,035 & 66,974 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:slot_mech}{\color{ChadRed}\bfseries Slot-capacity checks and cash-free stock-for-stock merger validation.}\\
+{\small Panel A tests whether new stock initiations $N^{\text{ent}}_{fe}$, net holding-count changes $\Delta N_{fe}$, and other-stock exits $N^{\text{oth,ex}}_{fe}$ among focused target holders depend on target weight $w_{fj}$ or slot units $w_{fj} N_{f,0}$ (trimming observations outside the 1st to 99th percentile range of outcomes, fund flows, and $w_{fj}$), estimates within-fund new-buy sizing adding fund fixed effects alongside deal fixed effects (across holders with at least one initiation in the prior year), tests quadratic count congestion on $n^2_{\text{lost}}$ controlling for the linear number of delisted holdings $n_{\text{lost}}$ in the same reporting window, and tests whether other-stock exits fall in focused 100\%-stock mergers when the fund already held the acquirer at $r_0$ (collapsing two pre-deal slots into one without cash). Panel B regresses post-close ($r_1$) dollar value of non-acquirer new initiations (scaled by pre-deal equity $W_f$) across 507 completed 100\%-stock acquisitions (2002--2024), splitting $w_{fj}$ by whether the fund already held the acquirer at $r_0$, whether the acquirer falls within one market-cap quintile of the fund's pre-deal average, or regressing on realised unabsorbed target stake $\max\{0, w_{fj} - \max\{0, w_{f,\text{acq},1} - w_{f,\text{acq},0}\}\}$ in OLS (column~3) and 2SLS instrumenting with $w_{fj}\1\{\text{held acq.}\}$, $w_{fj}\1\{\text{unheld acq.}\}$, and $w_{fj}\1\{|q^{\text{ME}}_{\text{acq}} - \bar q^{\text{ME}}_{f,0}| > 1\}$ (column~4; clustered first-stage Wald $F = 245.4$). Standard errors two-way clustered by deal and fund are in parentheses. $*$, $**$, and $***$ indicate statistical significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r r c c c c @{}}
+\toprule
+ & & & \multicolumn{2}{c}{Purchase-weighted} & \multicolumn{2}{c}{Equal-window / Equal-size} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Sample & Windows & Entries & Graves & Lipper & Equal-window (G / L) & Equal-size (G / L) \\
+\midrule
+All post-close windows & 80,995 & 1,742,465 & 87.1\% & 76.8\% & 78.9\% / 83.7\% & 61.8\% / 68.4\% \\
+Unique report windows & 62,411 & 1,062,451 & 85.1\% & 81.3\% & 76.2\% / 87.0\% & 65.2\% / 70.1\% \\
+Dynamic history sample & 37,758 & 646,888 & 88.7\% & 80.6\% & 80.1\% / 87.0\% & 66.9\% / 72.3\% \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:graves_lipper}{\color{ChadRed}\bfseries Out-of-sample pre-announcement consideration-set coverage of post-close initiations.}\\
+{\small Out-of-sample share of post-delisting new stock initiations captured by pre-announcement observable consideration sets constructed strictly from public holdings disclosed before announcement $A$ (median vintage lag $62$ to $89$ days), comparing the \citet{Gra26} peer-holdings consideration set (mean 1,395 unheld stocks) against the leave-one-out Lipper objective peer universe (mean 1,529 unheld stocks) out of roughly 2,974 unheld listed stocks. Columns report purchase-weighted coverage across all initiations, equal-weighted average coverage across fund-report windows (Graves / Lipper), and equal-set-size coverage when both sets are reduced by uniform random thinning to a common size (1,106 stocks in row~1).}}
+\end{table}
+
+\section{Data Construction}\label{ia:construction}
+\setcounter{table}{0}\setcounter{figure}{0}
+
+\subsection{Sample construction}\label{ia:const_hygiene}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c c @{}}
+\toprule
+\multicolumn{7}{@{}l}{\textit{Panel A: CRSP sample and weight screens ($S_0$ through $S_5$)}} \\[2pt]
+\midrule
+ & $S_0$ & $S_1$ & $S_2$ & $S_3$ & $S_4$ & $S_5$ \\
+ & Baseline & CRSP prc. & Common & Div./sec. & $\ge$2010Q3 & Eq./TNA \\
+ & (1) & (2) & (3) & (4) & (5) & (6) \\
+\midrule
+$w_j(\%) \times \rho_{jk}$ & $-$0.0122\sym{***} & $-$0.0131\sym{***} & $-$0.0156\sym{***} & $-$0.0147\sym{***} & $-$0.0127\sym{***} & $-$0.0115\sym{***} \\
+ & (0.0033) & (0.0034) & (0.0037) & (0.0037) & (0.0041) & (0.0037) \\[2pt]
+$w_j(\%) \times \text{top}_{10\%}$ & $-$0.0022 & $-$0.0025\sym{*} & $-$0.0029\sym{**} & $-$0.0036\sym{***} & $-$0.0030\sym{*} & $-$0.0025 \\
+ & (0.0013) & (0.0014) & (0.0014) & (0.0014) & (0.0017) & (0.0015) \\[2pt]
+$w_j(\%) \times \text{top}_{10\%}$ (controls) & \phantom{$-$}0.0022\sym{*} & \phantom{$-$}0.0022 & \phantom{$-$}0.0012 & \phantom{$-$}0.0005 & \phantom{$-$}0.0010 & \phantom{$-$}0.0018 \\
+ & (0.0013) & (0.0014) & (0.0014) & (0.0015) & (0.0017) & (0.0016) \\[2pt]
+Mean-variance $\hat\phi$ (controls) & $-$0.37 & $-$0.29 & $-$0.78 & $-$1.04 & $-$1.20 & \phantom{$-$}0.49 \\
+ & (1.65) & (1.73) & (1.83) & (1.80) & (1.95) & (1.81) \\
+\midrule
+Observations & 13,155,689 & 13,155,689 & 11,675,994 & 10,226,804 & 6,951,877 & 9,096,464 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel B: Additional CRSP screens ($S_6$ through $S_9$) and independent 13F / S12 rebuilds}} \\[2pt]
+\midrule
+ & $S_6$ & $S_7$ & $S_8$ & $S_9$ & KY-13F & Chen-S12 \\
+ & Qtr.-end & Div. only & Com. eq. & All screens & rebuild & rebuild \\
+ & (7) & (8) & (9) & (10) & (11) & (12) \\
+\midrule
+$w_j(\%) \times \rho_{jk}$ & $-$0.0117\sym{**} & $-$0.0100\sym{***} & $-$0.0124\sym{***} & $-$0.0145\sym{**} & $-$0.0029 & $-$0.0074\sym{**} \\
+ & (0.0049) & (0.0034) & (0.0034) & (0.0061) & (0.0030) & (0.0031) \\[2pt]
+$w_j(\%) \times \text{top}_{10\%}$ & $-$0.0037\sym{*} & $-$0.0023 & $-$0.0026\sym{*} & $-$0.0026 & $-$0.0017 & $-$0.0016 \\
+ & (0.0019) & (0.0015) & (0.0014) & (0.0028) & (0.0011) & (0.0011) \\[2pt]
+$w_j(\%) \times \text{top}_{10\%}$ (controls) & $-$0.0001 & \phantom{$-$}0.0013 & \phantom{$-$}0.0009 & $-$0.0003 & --- & --- \\
+ & (0.0021) & (0.0015) & (0.0014) & (0.0028) &  &  \\[2pt]
+Mean-variance $\hat\phi$ (controls) & $-$3.30 & \phantom{$-$}0.62 & $-$0.07 & \phantom{$-$}0.64 & --- & --- \\
+ & (2.40) & (1.84) & (1.67) & (3.20) &  &  \\
+\midrule
+Observations & 5,410,897 & 10,604,173 & 11,993,734 & 3,030,785 & 24,629,679 & 18,356,119 \\
+\bottomrule
+\end{tabular*}
+\caption{\label{tab:construction}{\color{ChadRed}\bfseries Sample-construction perturbations and independent 13F and S12 rebuilds.}\\
+{\small Sensitivity of baseline continuing-holdings estimates ($\Delta\log q_{fek}$ with fund-by-deal and stock-by-deal fixed effects) to alternative sample screens and weight definitions. Column (1) reports the baseline CRSP active mutual fund continuing-holdings panel ($S_0$, the 2,103 deals out of 2,249 active-fund deals with at least 24 pre-announcement monthly target returns; controlled rows across $S_0$ through $S_9$ include the full position-level rebalancing control vector from Table~\ref{tab:oriv_bias}). Columns (2) through (10) price target weights directly from CRSP monthly files ($S_1$), restrict continuing stocks to CRSP share codes 10 and 11 ($S_2$), retain diversified and sector equity funds ($S_3$), restrict to $r_0 \ge \text{2010Q3}$ ($S_4$), require $0.8 \le \text{equity}/\text{TNA} \le 1.2$ at $r_0$ and $r_1$ ($S_5$), keep calendar quarter-end reports ($S_6$), keep diversified funds only ($S_7$), scale $w_{fj}$ by common-stock equity ($S_8$), and impose all screens jointly ($S_9$, 1,961 deals). Columns (11) and (12) report independent rebuilds following the \citet{KY19} Form 13F and \citet{Che25} LSEG/Thomson S12 pipelines (2,178 deals). Deal-level Bayesian bootstrap posterior standard deviations (9,999 draws) are in parentheses. $*$, $**$, and $***$ indicate significance at the 10\%, 5\%, and 1\% levels.}}
+\end{table}
+
+Table~\ref{tab:construction} checks whether our baseline CRSP active US equity mutual fund results depend on how we construct weights or screen the sample. Columns~(1) through~(10) vary pricing sources, share-code and fund-type filters, reporting dates, equity-to-TNA bounds, and common-stock weight denominators (listed in the table note), culminating in imposing all screens jointly ($S_9$, $3.03$ million observations). Across every screen, the uncontrolled slope on $w_j(\%) \times \text{top}_{10\%}$ lies between $-0.0037$ and $-0.0022$ ($-0.0003$ to $+0.0022$ with rebalancing controls), and the controlled mean-variance $\hat\phi$ remains statistically indistinguishable from zero ($-3.30$ to $+0.64$). Columns~(11) and~(12) find the same zero tilt in independent rebuilds following the \citet{KY19} Form 13F pipeline ($-0.0017$, $24.63$ million observations) and the \citet{Che25} LSEG/Thomson S12 pipeline ($-0.0016$, $18.36$ million observations). Restricting SDC deals to CRSP delisting distribution codes 32XX (2,319 deals) leaves the baseline slope unchanged at $-0.0022$.
+
+\subsection{Cross-border filters and clustering}\label{ia:global_meas}
+
+Cross-border acquisitions introduce three measurement challenges that do not arise in domestic US filings. First, exchange rate fluctuations between $r_0$ and $r_1$ would mechanically alter USD portfolio weights across currencies even when a manager trades zero shares. We value both continuing-share quantities and newly initiated positions at pre-deal ($r_0$) local stock prices converted into USD at pre-deal ($r_0$) exchange rates, isolating active share and entry decisions from interim price and currency movements. Second, many European and Asian mutual funds report holdings semiannually at staggered fiscal dates, so we cap the reporting window $r_1 - r_0$ at $200$ days and control directly for window length alongside $N_{f,0}$ and $\log N_{f,0}$. Third, non-US acquisitions governed by court-sanctioned schemes of arrangement or statutory squeeze-outs sometimes settle weeks after the nominal effective date, leaving residual target shares on fund books at $r_1$. Requiring at least $80\%$ of pre-deal target holders in FactSet to exit by $r_1$ yields 3,323 clean global cash mergers ($916$ cross-border). Finally, because merger waves and capital flows can correlate within a target nation and calendar year, we verify in Table~\ref{tab:ext_ctry} that clustering standard errors by target country interacted with deal year produces slightly tighter standard errors ($0.0025$ on same-country continuing holdings and $0.0027$ on global-fund excess entries) than two-way clustering by deal and fund ($0.0030$ and $0.0031$).
+
+\end{document}
