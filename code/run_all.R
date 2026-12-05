@@ -10,7 +10,7 @@
 #   Rscript code/run_all.R                     # Full replication (data + analysis + exhibits + paper)
 #   Rscript code/run_all.R --stage=data        # Stage 1: build panels and intermediate data (24 scripts)
 #   Rscript code/run_all.R --stage=analysis    # Stage 2: run all empirical analyses (22 scripts)
-#   Rscript code/run_all.R --stage=exhibits    # Stage 3: generate Table 1 + Figures 1-5 (4 scripts)
+#   Rscript code/run_all.R --stage=exhibits    # Stage 3: generate Table 1 + Figures 1-6 (4 scripts)
 #   Rscript code/run_all.R --stage=paper       # Stage 4: compile paper/Substitution_in_Equity_Portfolios.pdf
 #   Rscript code/run_all.R --skip-existing     # Skip steps whose primary output already exists
 #   Rscript code/run_all.R --dry-run           # Print execution plan without running
@@ -142,11 +142,11 @@ STEPS <- list(
   step("analysis", "code/02_analysis/21_slot_mechanism_and_stock_mergers.R",   output = p_work("res_21_slot_mech_and_stock.rds")),
   step("analysis", "code/02_analysis/22_graves_lipper_coverage.R",             output = "out/graves_lipper/observable_forecast.csv"),
 
-  # ---- Stage 3: Paper exhibits (Table 1 + Figures 1-5; 4 scripts) ------------
+  # ---- Stage 3: Paper exhibits (Table 1 + Figures 1-6; 4 scripts) ------------
   step("exhibits", "code/03_exhibits/01_summary_stats.R",            output = c(p_work("res_summary_stats.rds"), file.path(PAPER_TAB_DIR, "tab_summary_stats.tex"))),
   step("exhibits", "code/03_exhibits/02_build_paper_fig_bins.R",     output = file.path(PAPER_FIG_DIR, "fig_bins.pdf")),
   step("exhibits", "code/03_exhibits/03_build_paper_fig_mv_bins.R",  output = file.path(PAPER_FIG_DIR, "fig_mv_bins.pdf")),
-  step("exhibits", "code/03_exhibits/04_build_paper_sec4_figures.R", output = c(file.path(PAPER_FIG_DIR, "fig_cash_deployment.pdf"), file.path(PAPER_FIG_DIR, "fig_margins_placebo.pdf"), file.path(PAPER_FIG_DIR, "fig_atypical_flip.pdf")))
+  step("exhibits", "code/03_exhibits/04_build_paper_sec4_figures.R", output = c(file.path(PAPER_FIG_DIR, "fig_cash_deployment.pdf"), file.path(PAPER_FIG_DIR, "fig_margins_placebo.pdf"), file.path(PAPER_FIG_DIR, "fig_atypical_flip.pdf"), file.path(PAPER_FIG_DIR, "fig_slot_stability.pdf")))
 )
 
 # ---- Execute Selected R Steps ------------------------------------------------

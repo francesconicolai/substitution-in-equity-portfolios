@@ -15,7 +15,6 @@ suppressMessages({
   library(scales)
 })
 
-col_mv_red <- "#B93719"   # matches fig_mv_bins.pdf and ChadRed
 
 ## 1. Compute 20-bin demeaned log share changes (holders w_j >= 1% vs non-holders)
 ##    and three-factor mean-variance counterfactual curve from main.parquet
@@ -89,19 +88,21 @@ b[, x_plot := x + fifelse(grp == "Holders (w_j >= 1%)", 0.0045, -0.0045)]
 
 theme_set(theme_paper("full"))
 
+# Figure palette (code/lib/paperfig.R): ink blue = holders, slate = non-holders,
+# burnt orange = mean-variance benchmark, grey = zero reference.
 p <- ggplot(b, aes(x = x_plot, y = y, colour = grp, shape = grp)) +
-  ref_line(y = 0) +
+  fig_refline(y = 0) +
   geom_line(data = mv_smooth, aes(x = x, y = y_mv),
-            colour = col_mv_red, linewidth = lw(1.3),
+            colour = fig_orange, linewidth = lw(1.3),
             linetype = "52", inherit.aes = FALSE) +
   annotate("text", x = 0.02, y = -2.75, hjust = 0, vjust = 1,
-           size = fs(8.5), colour = col_mv_red, fontface = "bold",
+           size = fs(8), colour = fig_orange,
            label = "Mean-variance counterfactual") +
   geom_errorbar(aes(ymin = y - 1.96 * se, ymax = y + 1.96 * se),
-                width = 0, linewidth = lw(0.65), alpha = 0.85) +
-  geom_point(size = 1.9, stroke = 0.75) +
+                width = 0, linewidth = lw(0.65), alpha = 0.7) +
+  geom_point(size = 1.8, stroke = 0.7) +
   scale_colour_manual(
-    values = unname(paper_palette[c("blue", "ink")]),
+    values = c(fig_ink, fig_ref),
     labels = c(expression("Holders (" * w[j] >= "1%)"), "Non-holders")
   ) +
   scale_shape_manual(
@@ -113,15 +114,14 @@ p <- ggplot(b, aes(x = x_plot, y = y, colour = grp, shape = grp)) +
   scale_y_continuous(breaks = seq(-4, 4, by = 1),
                      labels = lab_percent(0)) +
   coord_cartesian(xlim = c(-0.20, 0.58), ylim = c(-3.8, 4.0)) +
-  labs(
-    title = NULL,
-    x = "60-month pre-announcement return correlation with acquired stock",
-    y = "Demeaned log share change"
-  ) +
+  labs(title = NULL,
+       x = "60-month pre-announcement return correlation with acquired stock") +
+  y_top("Demeaned log share change") +
   theme(
     legend.position = "inside",
-    legend.position.inside = c(0.22, 0.97),
-    legend.justification = c(0, 1)
+    legend.position.inside = c(0.22, 0.99),
+    legend.justification = c(0, 1),
+    legend.text = element_text(size = 7.5)
   )
 
 save_fig(p, "paper/figures/fig_bins", target = "full", width = 6.5, height = 3.5)
