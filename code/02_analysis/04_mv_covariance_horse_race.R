@@ -57,6 +57,14 @@ rets <- db_query(con, "
 ")
 dbDisconnect(con, shutdown = TRUE)
 
+ff <- read_wrds_dt("ff_all/factors_monthly", col_select = c("dateff", "mktrf", "rf"))
+ff[, mo_1 := as.Date(format(as.Date(dateff), "%Y-%m-01"))]
+ff[, mret := mktrf + rf]
+ff <- ff[, .(mret = mret[1], rf = rf[1]), by = mo_1]
+rets[, mo_1 := as.Date(format(mo, "%Y-%m-01"))]
+rets <- merge(rets, ff, by = "mo_1", all.x = TRUE)
+rets[, eret := ret - rf]
+
 ## 3. Ledoit-Wolf (2004) analytical shrinkage covariance estimator
 lw_cov <- function(X) {
   Tn <- nrow(X); p <- ncol(X)
@@ -69,6 +77,14 @@ lw_cov <- function(X) {
   b2 <- min(sum(x2^2 - 2 * xSx + S2) / (Tn^2 * p), d2)
   delta <- if (d2 > 1e-12) b2 / d2 else 1.0
   list(S_lw = (1 - delta) * S + delta * diag(mu, p), S_hist = S, delta = delta)
+}
+
+## Weighted Ledoit-Wolf shrinkage for EU WLS projection (through origin on excess returns)
+lw_wls <- function(R, q) {
+  q <- q / sum(q)
+  Tn <- nrow(R); p <- ncol(R)
+  Z <- R * sqrt(q * Tn)
+  lw_cov(Z)
 }
 
 rets_by_eid <- split(rets, by = "eid")
@@ -134,6 +150,33 @@ for (idx in seq_along(fe_list)) {
     b_fac <- as.numeric(Dinv_cj - Dinv_B %*% (M %*% crossprod(B, Dinv_cj)))
   }
 
+  ## (4) Expected-utility WLS (CRRA gamma = 5, 10 and downside-state weights)
+  b_g5_lw <- b_g10_lw <- b_dn_lw <- b_g5_raw <- b_g10_raw <- rep(NA_real_, p_k)
+  w_e <- dcast(rd[permno %in% c(j_id, valid_k) & !is.na(eret)], mo_1 ~ permno, value.var = "eret")
+  if (j_col %in% names(w_e)) {
+    w_e <- w_e[!is.na(get(j_col))]
+    mw_e <- ff[match(w_e$mo_1, mo_1), mret]
+    if (nrow(w_e) >= 36 && !any(is.na(mw_e)) && all(valid_k %in% names(w_e))) {
+      R_e <- as.matrix(w_e[, c(j_col, valid_k), with = FALSE])
+      cm_e <- colMeans(R_e, na.rm = TRUE)
+      na_e <- which(is.na(R_e), arr.ind = TRUE)
+      if (nrow(na_e) > 0) R_e[na_e] <- cm_e[na_e[, 2]]
+      Tn_e <- nrow(R_e)
+      q_g5  <- (1 + mw_e)^(-6)
+      q_g10 <- (1 + mw_e)^(-11)
+      q_dn  <- ifelse(mw_e <= quantile(mw_e, 1/3), 1, 0.05)
+      w5  <- lw_wls(R_e, q_g5);  w10 <- lw_wls(R_e, q_g10); wdn <- lw_wls(R_e, q_dn)
+      b_g5_lw  <- as.numeric(solve(w5$S_lw[-1, -1, drop = FALSE],  w5$S_lw[-1, 1]))
+      b_g10_lw <- as.numeric(solve(w10$S_lw[-1, -1, drop = FALSE], w10$S_lw[-1, 1]))
+      b_dn_lw  <- as.numeric(solve(wdn$S_lw[-1, -1, drop = FALSE], wdn$S_lw[-1, 1]))
+      r_e <- if (p_k >= Tn_e - 5) 1e-4 else 1e-7
+      M5  <- w5$S_hist[-1, -1, drop = FALSE]
+      M10 <- w10$S_hist[-1, -1, drop = FALSE]
+      b_g5_raw  <- as.numeric(solve(M5  + diag(r_e * mean(diag(M5)),  p_k), w5$S_hist[-1, 1]))
+      b_g10_raw <- as.numeric(solve(M10 + diag(r_e * mean(diag(M10)), p_k), w10$S_hist[-1, 1]))
+    }
+  }
+
   out_list[[idx]] <- data.table(
     eid = e_id, f = dt$f[1], k = dt_sub$k,
     p_k = p_k, Tn = nrow(X), wj = wj_val,
@@ -141,12 +184,20 @@ for (idx in seq_along(fe_list)) {
     e_norm  = dt_sub$e / dt$eqv0[1],
     mv_hist = wj_val * b_hist,
     mv_lw   = wj_val * b_lw,
-    mv_fac  = wj_val * b_fac
+    mv_fac  = wj_val * b_fac,
+    eu_g5_lw   = wj_val * b_g5_lw,
+    eu_g10_lw  = wj_val * b_g10_lw,
+    eu_dn_lw   = wj_val * b_dn_lw,
+    eu_g5_raw  = wj_val * b_g5_raw,
+    eu_g10_raw = wj_val * b_g10_raw
   )
 }
 
 mv_dt <- rbindlist(out_list)
-for (col in c("e_norm", "mv_hist", "mv_lw", "mv_fac")) mv_dt[, (col) := wins(get(col))]
+for (col in c("e_norm", "mv_hist", "mv_lw", "mv_fac",
+              "eu_g5_lw", "eu_g10_lw", "eu_dn_lw", "eu_g5_raw", "eu_g10_raw")) {
+  mv_dt[, (col) := wins(get(col))]
+}
 mv_dt[, `:=`(fe = .GRP, lwk0 = log(pmax(wk0, 1e-8))), by = .(eid, f)]
 mv_dt[, ek := .GRP, by = .(eid, k)]
 mv_dt[, `:=`(wj_wk0 = wj * wk0, wj_lwk0 = wj * lwk0)]
@@ -161,6 +212,20 @@ me_hist_ns <- feols(e_norm ~ mv_hist | fe + ek, mv_dt[p_k < Tn - 5], cluster = ~
 me_fac_c   <- feols(e_norm ~ mv_fac  + wk0 + lwk0 + wj_wk0 + wj_lwk0 | fe + ek, mv_dt[!is.na(mv_fac)], cluster = ~ eid + f)
 print(etable(me_lw, me_hist, me_fac, me_lw_c, me_hist_c, me_hist_ns, me_fac_c,
              headers = c("LW", "Sample", "FF3", "LW+ctrl", "Sample+ctrl", "Sample p<T-5", "FF3+ctrl"), digits = 4))
+
+## 4b. Multivariate Expected-Utility WLS regressions (Section 3.3 / Appendix B)
+eu_g5_lw   <- feols(e_norm ~ eu_g5_lw  | fe + ek, mv_dt[!is.na(eu_g5_lw)], cluster = ~ eid + f)
+eu_g10_lw  <- feols(e_norm ~ eu_g10_lw | fe + ek, mv_dt[!is.na(eu_g10_lw)], cluster = ~ eid + f)
+eu_dn_lw   <- feols(e_norm ~ eu_dn_lw  | fe + ek, mv_dt[!is.na(eu_dn_lw)], cluster = ~ eid + f)
+eu_g5_c    <- feols(e_norm ~ eu_g5_lw  + wk0 + lwk0 + wj_wk0 + wj_lwk0 | fe + ek, mv_dt[!is.na(eu_g5_lw)], cluster = ~ eid + f)
+eu_g10_c   <- feols(e_norm ~ eu_g10_lw + wk0 + lwk0 + wj_wk0 + wj_lwk0 | fe + ek, mv_dt[!is.na(eu_g10_lw)], cluster = ~ eid + f)
+eu_dn_c    <- feols(e_norm ~ eu_dn_lw  + wk0 + lwk0 + wj_wk0 + wj_lwk0 | fe + ek, mv_dt[!is.na(eu_dn_lw)], cluster = ~ eid + f)
+eu_g5_ns   <- feols(e_norm ~ eu_g5_raw  | fe + ek, mv_dt[!is.na(eu_g5_raw)  & p_k < Tn - 5], cluster = ~ eid + f)
+eu_g10_ns  <- feols(e_norm ~ eu_g10_raw | fe + ek, mv_dt[!is.na(eu_g10_raw) & p_k < Tn - 5], cluster = ~ eid + f)
+cat("\n=== MULTIVARIATE EXPECTED-UTILITY WLS (Predicted beta = 1 under EU, 0 under Logit) ===\n")
+print(etable(eu_g5_lw, eu_g10_lw, eu_dn_lw, eu_g5_c, eu_g10_c, eu_dn_c, eu_g5_ns, eu_g10_ns,
+             headers = c("CRRA5-LW", "CRRA10-LW", "Down-LW", "CRRA5+ctrl", "CRRA10+ctrl", "Down+ctrl", "CRRA5 p<T-5", "CRRA10 p<T-5"),
+             digits = 4))
 
 ## 5. Residualized 20-bin scatter for Ledoit-Wolf (Slide m-mv figure: fig_mv_bins.pdf)
 mv_dt[, `:=`(e_bp = e_norm * 1e4, mv_lw_bp = mv_lw * 1e4)]
@@ -182,6 +247,9 @@ saveRDS(bins_mv, p_work("slide_bins_mv.rds"))
 saveRDS(list(me_lw = coeftable(me_lw), me_hist = coeftable(me_hist), me_fac = coeftable(me_fac),
              me_lw_c = coeftable(me_lw_c), me_hist_c = coeftable(me_hist_c),
              me_hist_ns = coeftable(me_hist_ns), me_fac_c = coeftable(me_fac_c),
+             eu_g5_lw = coeftable(eu_g5_lw), eu_g10_lw = coeftable(eu_g10_lw), eu_dn_lw = coeftable(eu_dn_lw),
+             eu_g5_c = coeftable(eu_g5_c), eu_g10_c = coeftable(eu_g10_c), eu_dn_c = coeftable(eu_dn_c),
+             eu_g5_ns = coeftable(eu_g5_ns), eu_g10_ns = coeftable(eu_g10_ns),
              n = nobs(me_lw), n_ns = nobs(me_hist_ns), bins_mv = bins_mv),
         p_work("res_04_mv_horse_race.rds"))
 cat("Saved slide_bins_mv.rds and res_04_mv_horse_race.rds.\n")

@@ -158,6 +158,35 @@ label_lines <- function(data, x, y, group, target = "full") {
 
 panel_label <- function(text) labs(title = text)
 
+# ---- Paper figure palette (shared with the companion paper's figures) -------
+# Ink blue = the data / main estimate, burnt orange = the benchmark or contrast,
+# greys for references. Large lightness gap (L* 23 vs 53) so the pair survives
+# grayscale print and the common forms of colour blindness.
+fig_ink    <- "#1B365D"   # main series
+fig_orange <- "#C1662F"   # benchmark / contrast series
+fig_slate  <- "#3D4652"   # secondary data series
+fig_ref    <- "#8A94A1"   # reference lines and their labels
+fig_rule   <- "#D3D8DE"   # connectors and light rules
+fig_third  <- "#7A8B5A"   # third series when one is needed (olive)
+
+# Y-axis title placed horizontally above the panel (use with labs(y = NULL)).
+y_top <- function(text) {
+  list(labs(subtitle = text, y = NULL),
+       theme(plot.subtitle = element_text(size = 8, colour = paper_axis_colour, hjust = 0,
+                                          margin = margin(b = 4)),
+             plot.title.position = "plot"))
+}
+
+# Dotted grey reference line in the figure palette.
+fig_refline <- function(x = NULL, y = NULL) {
+  out <- list()
+  if (!is.null(x)) out <- c(out, list(geom_vline(xintercept = x, colour = fig_ref,
+                                                 linewidth = lw(0.6), linetype = "22")))
+  if (!is.null(y)) out <- c(out, list(geom_hline(yintercept = y, colour = fig_ref,
+                                                 linewidth = lw(0.6), linetype = "22")))
+  out
+}
+
 # Save at the exact target size: vector PDF (cairo, fonts embedded) + 300 dpi PNG.
 save_fig <- function(plot, path, target = "full", width = NULL, height = NULL,
                      formats = c("pdf", "png"), dpi = 300) {
