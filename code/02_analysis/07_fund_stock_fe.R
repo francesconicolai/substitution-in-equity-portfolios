@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/07_fund_stock_fe.R
 # Purpose: Stacked fund x stock fixed effects test (Slide a-controls).
 # ==============================================================================

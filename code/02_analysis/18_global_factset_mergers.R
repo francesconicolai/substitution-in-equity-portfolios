@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/18_global_factset_mergers.R
 # Purpose: Worldwide 100%-cash acquisition battery in FactSet Global Active
 #          Mutual Funds across the 2x2 fund-domicile x target-location slices

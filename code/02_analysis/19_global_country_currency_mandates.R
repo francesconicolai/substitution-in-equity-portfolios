@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/19_global_country_currency_mandates.R
 # Purpose: Country and currency nested IIA on global funds (Slide m-ctry),
 #          single-country vs. global mandates and cross-border new buys at

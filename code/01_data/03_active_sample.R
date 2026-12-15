@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/03_active_sample.R
 # Purpose: Restrict to active domestic equity mutual funds and draw sampled stock pairs.
 # ==============================================================================

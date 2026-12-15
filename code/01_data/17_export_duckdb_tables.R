@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/17_export_duckdb_tables.R
 # Purpose: Export core iia.duckdb tables to parquet and build complete constant-p0 positions (pos.parquet).
 # ==============================================================================

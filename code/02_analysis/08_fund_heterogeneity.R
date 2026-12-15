@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/08_fund_heterogeneity.R
 # Purpose: Fund-type heterogeneity tests: sector funds, top HHI tercile, and
 #          large target weights w_j >= 2% (Slide a-controls).

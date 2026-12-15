@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/12_acquirer_purchases.R
 # Purpose: Test whether target holders purchase the public US acquirer's common
 #          stock (dollar diversion, entry, intensive margin; Slide a-pushback).

@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/23_merger_adjusted_flows.R
 # Purpose: Construct merger-adjusted monthly portfolio flows following Chen (2025).
 # ==============================================================================

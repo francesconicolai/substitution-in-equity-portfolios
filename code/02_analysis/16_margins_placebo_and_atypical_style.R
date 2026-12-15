@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/16_margins_placebo_and_atypical_style.R
 # Purpose: Decompose portfolio-level exposure restoration into existing vs. new
 #          stocks (Slide m-13f), factor betas vs. non-factor placebos including

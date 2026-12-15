@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/17_us_cross_dataset_and_china.R
 # Purpose: Cross-dataset replication battery on 4 US datasets (CRSP MF Full,
 #          CRSP N-PORT >= 2019Q3, Thomson S12, 13F Institutions; Slide m-extval)

@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/03_exhibits/01_summary_stats.R
 # Purpose: Compute publication-ready Table 1 summary statistics for all main
 #          datasets used in the paper:

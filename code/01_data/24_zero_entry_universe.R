@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/24_zero_entry_universe.R
 # Purpose: Build 11-quarter prior-holdings candidate universe (zero_entry.parquet) and correlations (sim_zero.parquet).
 # ==============================================================================

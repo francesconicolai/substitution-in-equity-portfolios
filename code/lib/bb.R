@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package (Shared Library)
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/lib/bb.R
 # Purpose: Deal-level Bayesian bootstrap (OLS and 2SLS) with nested fixed effects.
 # ==============================================================================

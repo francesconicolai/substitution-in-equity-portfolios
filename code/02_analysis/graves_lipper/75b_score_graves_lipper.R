@@ -1,3 +1,8 @@
+# ==============================================================================
+# Substitution in Equity Portfolios - Replication Package
+# Authors: Francesco Nicolai and Simona Risteska
+# Script: code/02_analysis/graves_lipper/75b_score_graves_lipper.R
+# ==============================================================================
 # Run 75_graves_lipper_entries.R first, then this script from the project root.
 source("code/00_config.R")
 suppressPackageStartupMessages({ library(DBI); library(duckdb); library(data.table) })

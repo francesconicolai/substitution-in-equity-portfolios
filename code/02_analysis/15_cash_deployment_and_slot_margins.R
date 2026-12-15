@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/15_cash_deployment_and_slot_margins.R
 # Purpose: (1) Exact 4-way constant-p0 cash deployment (takeovers vs. inflows;
 #              Slide m-cash, fig_cash_deployment.pdf);

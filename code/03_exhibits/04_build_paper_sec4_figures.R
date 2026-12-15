@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/03_exhibits/04_build_paper_sec4_figures.R
 # Purpose: Build publication Figures 3, 4, 5, and 6 for Section 4 (Extensive Margin)
 #          in paper/figures/ using code/lib/paperfig.R house style:

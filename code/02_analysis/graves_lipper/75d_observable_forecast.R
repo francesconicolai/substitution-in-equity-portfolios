@@ -1,3 +1,8 @@
+# ==============================================================================
+# Substitution in Equity Portfolios - Replication Package
+# Authors: Francesco Nicolai and Simona Risteska
+# Script: code/02_analysis/graves_lipper/75d_observable_forecast.R
+# ==============================================================================
 # Observable-holdings sensitivity on the same post-close fund-deal windows.
 # Run from the project root after 75 and 75b. Only the scoring mask uses the
 # actual fund book at the origin. The forecast uses holdings received by then.
