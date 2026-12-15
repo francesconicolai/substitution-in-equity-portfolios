@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package (Shared Library)
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/lib/paperfig.R
 # Purpose: Publication-quality ggplot2 figure styling and export helpers.
 # ==============================================================================

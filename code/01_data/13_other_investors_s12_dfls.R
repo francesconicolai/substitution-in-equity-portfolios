@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/13_other_investors_s12_dfls.R
 # Purpose: Rebuild Thomson S12 mutual fund panel with MFLINKS aggregation following Chen (2025).
 # ==============================================================================

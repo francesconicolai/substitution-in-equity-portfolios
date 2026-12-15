@@ -1,5 +1,6 @@
 # ==============================================================================
 # Substitution in Equity Portfolios - Replication Package
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/22_graves_lipper_coverage.R
 # Purpose: Appendix Table D.5 (tab:graves_lipper) —
 #          Runs the exact four-stage out-of-sample pre-announcement Graves vs.

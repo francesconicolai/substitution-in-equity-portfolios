@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/04_mv_covariance_horse_race.R
 # Purpose: Mean-variance covariance horse race (Ledoit-Wolf, sample Sigma, FF3
 #          Woodbury) and binned-scatter table slide_bins_mv.rds (Slide m-mv).

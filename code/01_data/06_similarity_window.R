@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/06_similarity_window.R
 # Purpose: Compute pre- or post-event 60-month return similarity for alternative event samples.
 # ==============================================================================

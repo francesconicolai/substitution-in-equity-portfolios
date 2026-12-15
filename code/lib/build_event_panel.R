@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package (Shared Library)
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/lib/build_event_panel.R
 # Purpose: Generic DuckDB event-panel builder for IPOs, spin-offs, voluntary exits, and index additions.
 # ==============================================================================

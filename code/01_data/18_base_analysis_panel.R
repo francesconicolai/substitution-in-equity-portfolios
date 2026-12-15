@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/18_base_analysis_panel.R
 # Purpose: Assemble unified intensive/extensive analysis panel (main.parquet) for bootstrap tests.
 # ==============================================================================

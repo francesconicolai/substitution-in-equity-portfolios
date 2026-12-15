@@ -1,3 +1,8 @@
+# ==============================================================================
+# Substitution in Equity Portfolios - Replication Package
+# Authors: Francesco Nicolai and Simona Risteska
+# Script: code/02_analysis/graves_lipper/quarter_overlaps.R
+# ==============================================================================
 # Compute the thirteen successive holding-set overlaps in Graves, Definition 1.
 dbExecute(con, "CREATE OR REPLACE TEMP TABLE qlast AS
   SELECT b.f,date_trunc('quarter',b.r) q,max(b.r) r FROM reps b SEMI JOIN focal f USING(f) GROUP BY 1,2")

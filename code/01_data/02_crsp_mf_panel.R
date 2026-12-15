@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/02_crsp_mf_panel.R
 # Purpose: Build CRSP mutual fund holdings database and fund-deal-stock panel around cash acquisitions.
 # ==============================================================================

@@ -1,3 +1,8 @@
+# ==============================================================================
+# Substitution in Equity Portfolios - Replication Package
+# Authors: Francesco Nicolai and Simona Risteska
+# Script: code/02_analysis/graves_lipper/75c_full_set_sizes.R
+# ==============================================================================
 # Add incumbents back to the opportunity-set counts produced by 75b.
 source("code/00_config.R")
 suppressPackageStartupMessages({library(DBI); library(duckdb); library(data.table)})

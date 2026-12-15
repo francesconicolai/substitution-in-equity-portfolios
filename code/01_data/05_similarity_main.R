@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/05_similarity_main.R
 # Purpose: Compute 60-month return correlations and annualized covariances for deal-stock pairs.
 # ==============================================================================

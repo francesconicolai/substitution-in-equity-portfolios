@@ -1,5 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/20_holding_count_stability.R
 # Purpose: Holding-count stability, gross name churn vs. net |dN|, and
 #          within-fund AUM elasticity across all six institutional datasets.

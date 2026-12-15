@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/14_factor_exposure_mf_and_13f.R
 # Purpose: Portfolio-level factor and characteristic exposure restoration
 #          (Mkt, SMB, HML, log size, 2-digit SIC, systematic zeta^sys, and

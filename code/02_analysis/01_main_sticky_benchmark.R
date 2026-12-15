@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/01_main_sticky_benchmark.R
 # Purpose: Core intensive-margin DiD (m-main, a-oriv), sticky weights and turnover
 #          (m-sticky), peer benchmarks and active weight (a-bench, a-pushback),

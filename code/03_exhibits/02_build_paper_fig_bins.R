@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/03_exhibits/02_build_paper_fig_bins.R
 # Purpose: Build single-panel publication Figure 1 (paper/figures/fig_bins.pdf
 #          and .png) with smooth red mean-variance counterfactual curve.

@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/19_split_window_similarity.R
 # Purpose: Compute split-window (-60..-31 and -30..-1) covariances and correlations for ORIV.
 # ==============================================================================

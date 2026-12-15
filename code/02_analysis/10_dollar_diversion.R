@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/10_dollar_diversion.R
 # Purpose: Conlon-Mortimer dollar diversion ratios from complete portfolios (Slide a-div).
 # ==============================================================================

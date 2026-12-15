@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/05_covariance_free_and_extra_checks.R
 # Purpose: (1) Covariance-free proportional scaling test with ek[wj] and ekl[wj]
 #              (covariance-free slide);

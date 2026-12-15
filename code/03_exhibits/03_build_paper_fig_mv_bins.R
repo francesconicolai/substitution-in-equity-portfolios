@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/03_exhibits/03_build_paper_fig_mv_bins.R
 # Purpose: Build publication Figure 2 (paper/figures/fig_mv_bins.pdf and .png)
 #          plotting actual excess trades against multivariate mean-variance

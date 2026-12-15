@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/11_construction_checks.R
 # Purpose: Sample construction checks S0-S9 (CRSP-priced weights, common stocks,
 #          diversified/sector, post-2010, equity/TNA, quarter-end, common-stock

@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/14_ipo_and_voluntary_exit_panels.R
 # Purpose: Build event panels for IPO entries and voluntary full exits (Slide a-events).
 # ==============================================================================

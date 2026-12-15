@@ -1,3 +1,8 @@
+# ==============================================================================
+# Substitution in Equity Portfolios - Replication Package
+# Authors: Francesco Nicolai and Simona Risteska
+# Script: code/02_analysis/graves_lipper/75_graves_lipper_entries.R
+# ==============================================================================
 # Compare ex-ante Graves and Lipper opportunity sets around all-cash acquisitions.
 # Run from the project root with Rscript code/02_analysis/graves_lipper/75_graves_lipper_entries.R.
 source("code/00_config.R")

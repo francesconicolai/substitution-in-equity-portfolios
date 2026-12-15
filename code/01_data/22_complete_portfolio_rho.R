@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/22_complete_portfolio_rho.R
 # Purpose: Compute 60-month return correlations with the target for every position in pos.parquet.
 # ==============================================================================

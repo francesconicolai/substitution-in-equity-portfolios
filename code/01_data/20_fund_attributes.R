@@ -1,6 +1,6 @@
 # ==============================================================================
 # Asset Diversion and IIA - Replication Package
-# Author: Francesco Nicolai
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/20_fund_attributes.R
 # Purpose: Classify fund styles (diversified, sector, alternative, quant) and compute true t0 portfolio HHI.
 # ==============================================================================

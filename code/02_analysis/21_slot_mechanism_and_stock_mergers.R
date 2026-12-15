@@ -1,5 +1,6 @@
 # ==============================================================================
 # Substitution in Equity Portfolios - Replication Package
+# Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/21_slot_mechanism_and_stock_mergers.R
 # Purpose: Appendix Table D.4 (tab:slot_mech) —
 #          Panel A: Stake invariance of count refill (focused target holders),
