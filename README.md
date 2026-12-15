@@ -7,7 +7,7 @@ Self-contained R replication package for Tables 1-11, Appendix Tables B.1-E.1, F
 
 ## 1. Quick Start 
 
-The pipeline uses R with DuckDB and `data.table` over Parquet files, `fixest` for high-dimensional fixed effects, and `ggplot2` for figures. Run `code/run_all.R` from the package root:
+The pipeline uses R with DuckDB and `data.table` over Parquet files, `fixest` for high-dimensional fixed effects, and `ggplot2` for figures. Run `code/run_all.R` from the package root: 
 
 ```bash
 Rscript code/run_all.R --dry-run         # Preview execution plan
