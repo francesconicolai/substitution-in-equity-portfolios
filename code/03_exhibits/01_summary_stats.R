@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/03_exhibits/01_summary_stats.R
 # Purpose: Compute publication-ready Table 1 summary statistics for all main

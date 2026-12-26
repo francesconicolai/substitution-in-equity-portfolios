@@ -1,9 +1,9 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/09_characteristic_nests.R
 # Purpose: Joint intensive-margin and exit regressions across Koijen-Yogo
-#          characteristic quintiles and SIC industry nests (Slide a-nests).
+#          characteristic quintiles and SIC industry nests.
 # ==============================================================================
 source("code/00_config.R")
 source("code/lib/bb.R")

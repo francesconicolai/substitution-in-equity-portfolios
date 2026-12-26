@@ -1,9 +1,9 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/02_lipper_rebalancing_controls.R
-# Purpose: Rebalancing controls for phi (Slide a-oriv) and Lipper x stock x deal
-#          fixed effects (Slide a-controls) with deal-level Bayesian bootstrap.
+# Purpose: Rebalancing controls for phi and Lipper x stock x deal
+#          fixed effects with deal-level Bayesian bootstrap.
 # ==============================================================================
 source("code/00_config.R")
 source("code/lib/bb.R")

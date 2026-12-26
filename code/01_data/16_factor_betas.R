@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/16_factor_betas.R
 # Purpose: Estimate 60-month Fama-French three-factor loadings, residual variances, and factor covariances.

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/09_peer_benchmarks.R
 # Purpose: Construct fund attributes (Lipper class, turnover) and Lipper peer-group benchmark weights.

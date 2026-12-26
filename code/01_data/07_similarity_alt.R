@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/07_similarity_alt.R
 # Purpose: Compute alternative payoff-similarity measures under FFN substitution-measure state weights.

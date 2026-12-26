@@ -1,13 +1,13 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/15_cash_deployment_and_slot_margins.R
 # Purpose: (1) Exact 4-way constant-p0 cash deployment (takeovers vs. inflows;
-#              Slide m-cash, fig_cash_deployment.pdf);
+#              fig_cash_deployment.pdf);
 #          (2) Exact holding-count identity dN = n_ent - n_oth_ex - n_tgt_ex
-#              (Slides m-ext, a-extreg);
-#          (3) New-position slot sizing w_new on w_j and w_med (Slides m-ext, a-extreg);
-#          (4) Unheld entry cutoff: Lipper style-peer vs. payoff twin (Slides m-ext, a-extreg).
+#;
+#          (3) New-position slot sizing w_new on w_j and w_med;
+#          (4) Unheld entry cutoff: Lipper style-peer vs. payoff twin.
 # ==============================================================================
 source("code/00_config.R")
 
@@ -15,7 +15,7 @@ suppressMessages({library(duckdb); library(DBI); library(arrow); library(data.ta
 setFixest_nthreads(N_THREADS)
 setFixest_estimation(lean = TRUE)
 
-## ---- 1. Exact 4-way dollar cash deployment (Slide m-cash) -------------------
+## ---- 1. Exact 4-way dollar cash deployment -------------------
 cat("=== 1. EXACT 4-WAY DOLLAR CASH DEPLOYMENT ===\n")
 pos <- setDT(read_parquet(p_work("pos.parquet")))
 pos[, `:=`(
@@ -153,7 +153,7 @@ saveRDS(list(n = nrow(fa), n_est = nobs(m_tot), dt_dep = dt_dep, dt_dep_cash = d
 n_cash_fa <- nrow(fa)
 rm(agg, fa, fa_c, dl_mult, m_tot, m_ex, m_ent, m_ext, mc_tot, mc_ex, mc_ent, mc_ext); gc()
 
-## ---- 2. Exact holding-count identity (focused 20 <= nh0 <= 100; Slides m-ext, a-extreg)
+## ---- 2. Exact holding-count identity (focused 20 <= nh0 <= 100)
 cat("\n=== 2. EXACT HOLDING-COUNT IDENTITY (20 <= nh0 <= 100) ===\n")
 con <- db_connect("iia.duckdb", read_only = TRUE)
 
@@ -203,7 +203,7 @@ c_ex  <- feols(n_oth_ex ~ holder + flow2 + nh0_exact + lnh0 + win_d | eid + f, c
 c_tgt <- feols(n_tgt_ex ~ holder + flow2 + nh0_exact + lnh0 + win_d | eid + f, cnt, cluster = ~ eid + f)
 print(etable(c_dN, c_ent, c_ex, c_tgt, headers = c("dN", "n_ent", "n_oth_ex", "n_tgt_ex"), digits = 4))
 
-## ---- 3. New-buy slot sizing: w_new on w_j and w_med (Slides m-ext, a-extreg)
+## ---- 3. New-buy slot sizing: w_new on w_j and w_med
 cat("\n=== 3. NEW-BUY SLOT SIZING (HOLDERS WITH >= 1 ENTRY) ===\n")
 size_dt <- db_query(con, "
   WITH base AS (
@@ -236,7 +236,7 @@ size_dt[, `:=`(wj_p = wins(wj * 100), wmed_p = wins(w_med0 * 100), wavg_p = wins
 m_size <- feols(wavg_p ~ wj_p + wmed_p | eid, size_dt, cluster = ~ eid + f)
 print(etable(m_size, headers = "New-buy weight (%)", digits = 4))
 
-## ---- 4. Unheld entry cutoff: Lipper style-peer vs. payoff twin (Slides m-ext, a-extreg)
+## ---- 4. Unheld entry cutoff: Lipper style-peer vs. payoff twin
 cat("\n=== 4. UNHELD ENTRY CUTOFF: LIPPER PEER vs PAYOFF TWIN ===\n")
 ze <- db_query(con, sprintf("
   WITH z AS (

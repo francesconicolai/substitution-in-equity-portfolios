@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/14_factor_exposure_mf_and_13f.R
 # Purpose: Portfolio-level factor and characteristic exposure restoration

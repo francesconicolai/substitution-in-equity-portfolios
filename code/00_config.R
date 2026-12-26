@@ -10,7 +10,7 @@
 
 if (!exists(".IIA_CONFIG_LOADED", envir = .GlobalEnv)) {
 
-  # ---- 1. Paths (override via .Rprofile or OS environment variables) ---------
+  # ---- 1. Paths (override via.Rprofile or OS environment variables) ---------
   norm_slash <- function(x) gsub("\\\\", "/", x)
   WORK_DIR    <- norm_slash(Sys.getenv("IIA_WORK",    file.path(getwd(), "work")))
   WRDS_DIR    <- norm_slash(Sys.getenv("IIA_WRDS",    file.path(getwd(), "wrds")))

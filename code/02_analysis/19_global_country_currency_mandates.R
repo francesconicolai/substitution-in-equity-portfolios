@@ -1,10 +1,10 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/19_global_country_currency_mandates.R
-# Purpose: Country and currency nested IIA on global funds (Slide m-ctry),
+# Purpose: Country and currency nested IIA on global funds,
 #          single-country vs. global mandates and cross-border new buys at
-#          constant r0 USD prices/FX (Slides m-mandate, a-globalmeas).
+#          constant r0 USD prices/FX.
 # ==============================================================================
 source("code/00_config.R")
 
@@ -165,7 +165,7 @@ db_exec(con, "
 ev_counts <- db_query(con, "SELECT count(*) AS n_clean, sum(e.cross_border) AS n_xborder FROM clean_ev ce JOIN ev_g e USING (eid)")
 cat(sprintf("Clean worldwide cash deals: %d (cross-border: %d)\n", ev_counts$n_clean, ev_counts$n_xborder))
 
-## ---- 3. Intensive margin: Country & currency nested IIA on global funds (Slide m-ctry)
+## ---- 3. Intensive margin: Country & currency nested IIA on global funds
 cat("\n=== 3. COUNTRY & CURRENCY NESTED IIA (GLOBAL FUNDS top_ctry_sh <= 0.60) ===\n")
 pan_int <- db_query(con, "
   SELECT a.eid, a.f, a.j_ctry, a.j_curr, a.is_us_deal, a.cross_border, a.deal_yr,
@@ -190,7 +190,7 @@ print(etable(m_ctry_all, m_ctry_cy, m_ctry_nu, m_ctry_cb, m_both,
              headers = c("Ctry:All", "Ctry:CY", "Ctry:NonUS", "Ctry:XBorder", "Ctry+Curr"), digits = 4))
 rm(pan_int); gc()
 
-## ---- 4. Extensive margin at constant r0 USD prices & FX (Slides m-mandate, a-globalmeas)
+## ---- 4. Extensive margin at constant r0 USD prices & FX
 cat("\n=== 4. MANDATES & CROSS-BORDER NEW BUYS AT CONSTANT r0 USD PRICES/FX ===\n")
 ent_g <- db_query(con, "
   WITH base AS (SELECT * FROM fe_g WHERE top_ctry_sh >= 0.85 OR top_ctry_sh <= 0.60),

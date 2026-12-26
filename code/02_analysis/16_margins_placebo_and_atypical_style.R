@@ -1,11 +1,11 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/16_margins_placebo_and_atypical_style.R
 # Purpose: Decompose portfolio-level exposure restoration into existing vs. new
-#          stocks (Slide m-13f), factor betas vs. non-factor placebos including
-#          random 50/50 coin flip (Slide m-plac), atypical-target sign flip
-#          (Slide m-atyp), and style horse race (Slide a-style).
+#          stocks, factor betas vs. non-factor placebos including
+#          random 50/50 coin flip, atypical-target sign flip
+#, and style horse race.
 # ==============================================================================
 source("code/00_config.R")
 
@@ -172,7 +172,7 @@ cqj <- copy(cq); setnames(cqj, c("qlme", "qbm", "qop", "qmom"), c("j_qlme", "j_q
 tj  <- merge(ev[, .(eid, j, mo)], cqj, by.x = c("j", "mo"), by.y = c("permno", "mo"), all.x = TRUE)
 pos <- merge(pos, tj[, .(eid, j_qlme, j_qbm, j_qop, j_qmom)], by = "eid", all.x = TRUE)
 
-## 3. Random 50/50 coin-flip placebo per permno averaged over seeds 1..5 (Slide m-plac & Eq. 8 check)
+## 3. Random 50/50 coin-flip placebo per permno averaged over seeds 1..5
 all_p <- sort(unique(c(pos$k, pos$j)))
 seed_res <- rbindlist(lapply(1:5, function(sd_) {
   set.seed(sd_)
@@ -267,7 +267,7 @@ for (z in vars_all) {
   for (pf in c("N_", "Nex_", "Nent_")) agg[, (paste0(pf, z)) := wins(get(paste0(pf, z)))]
 }
 
-## 5. Slide m-13f: Existing vs. new stocks
+## 5. Existing vs. new stocks
 m_vars <- c("bm", "bh", "bs", "qbm", "qop", "qmom")
 m_labs <- c("Market beta", "Value beta (HML)", "Size beta (SMB)", "Book-to-market", "Profitability", "Momentum")
 dt_marg <- rbindlist(lapply(seq_along(m_vars), function(i) {
@@ -283,7 +283,7 @@ dt_marg <- rbindlist(lapply(seq_along(m_vars), function(i) {
   )
 }))
 
-## 6. Slide m-plac: Betas vs. placebos
+## 6. Betas vs. placebos
 p_vars <- c("bm", "bh", "bs", "ivol", "lp", "lage")
 p_labs <- c("Market beta", "Value beta (HML)", "Size beta (SMB)", "Idiosyncratic vol.", "Log share price", "Firm age")
 p_type <- c("Factor betas", "Factor betas", "Factor betas", "Placebos", "Placebos", "Placebos")
@@ -317,7 +317,7 @@ dt_flip <- rbindlist(lapply(seq_along(k_vars), function(i) {
   )
 }))
 
-## 8. Slide a-style: Style horse race (target vs. 2y style, 3y past buys, Lipper peers)
+## 8. Style horse race (target vs. 2y style, 3y past buys, Lipper peers)
 hr_vars <- c("bm", "bs", "bh", "qlme", "qbm", "qop", "qmom")
 dt_style_hr <- rbindlist(lapply(seq_along(hr_vars), function(i) {
   z <- hr_vars[i]
@@ -349,7 +349,7 @@ cat("\n=== Betas vs Placebos (m-plac) ===\n");  print(dt_plac, digits = 3)
 cat("\n=== Drift-Controlled Typical vs Atypical ===\n"); print(dt_flip, digits = 3)
 cat("\n=== Style Horse Race (a-style) ===\n");  print(dt_style_hr, digits = 3)
 
-## Merge with dt_dep if cash deployment script already ran, and write slide figure tables
+## Merge with dt_dep if cash deployment script already ran, and write exhibit figure tables
 dt_dep <- if (file.exists(p_work("t_cash_deploy_exact.rds"))) {
   readRDS(p_work("t_cash_deploy_exact.rds"))$dt_dep
 } else if (file.exists(p_work("slide_fig_tables.rds"))) {

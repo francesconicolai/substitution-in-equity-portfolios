@@ -1,10 +1,10 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/18_global_factset_mergers.R
 # Purpose: Worldwide 100%-cash acquisition battery in FactSet Global Active
 #          Mutual Funds across the 2x2 fund-domicile x target-location slices
-#          (Slides m-data, m-global2x2).
+#.
 # ==============================================================================
 source("code/00_config.R")
 

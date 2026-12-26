@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/18_base_analysis_panel.R
 # Purpose: Assemble unified intensive/extensive analysis panel (main.parquet) for bootstrap tests.

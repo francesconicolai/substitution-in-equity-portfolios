@@ -1,10 +1,10 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/13_other_events.R
 # Purpose: Choice-set variation beyond cash takeovers: IPO entries (524 deals),
 #          voluntary full exits (2,316 deals), and S&P 500 additions (391 deals)
-#          (Slide a-events).
+#.
 # ==============================================================================
 source("code/00_config.R")
 

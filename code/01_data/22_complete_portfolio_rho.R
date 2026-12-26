@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/22_complete_portfolio_rho.R
 # Purpose: Compute 60-month return correlations with the target for every position in pos.parquet.

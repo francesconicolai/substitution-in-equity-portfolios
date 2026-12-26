@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package (Shared Library)
+# Substitution in Equity Portfolios - Replication Package (Shared Library)
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/lib/paperfig.R
 # Purpose: Publication-quality ggplot2 figure styling and export helpers.
@@ -10,8 +10,8 @@
 # Usage:
 #   source("paperfig.R")
 #   theme_set(theme_paper("full"))          # or "half", "slide", "tall"
-#   p <- ggplot(...) + ... + scale_colour_paper() + scale_linetype_paper()
-#   save_fig(p, "figures/event_study_rents", target = "full")  # .pdf and .png
+#   p <- ggplot(...) +... + scale_colour_paper() + scale_linetype_paper()
+#   save_fig(p, "figures/event_study_rents", target = "full")  #.pdf and.png
 
 suppressPackageStartupMessages(library(ggplot2))
 

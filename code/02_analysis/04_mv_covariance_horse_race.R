@@ -1,9 +1,9 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/04_mv_covariance_horse_race.R
 # Purpose: Mean-variance covariance horse race (Ledoit-Wolf, sample Sigma, FF3
-#          Woodbury) and binned-scatter table slide_bins_mv.rds (Slide m-mv).
+#          Woodbury) and binned-scatter table slide_bins_mv.rds.
 # ==============================================================================
 source("code/00_config.R")
 
@@ -202,7 +202,7 @@ mv_dt[, `:=`(fe = .GRP, lwk0 = log(pmax(wk0, 1e-8))), by = .(eid, f)]
 mv_dt[, ek := .GRP, by = .(eid, k)]
 mv_dt[, `:=`(wj_wk0 = wj * wk0, wj_lwk0 = wj * lwk0)]
 
-## 4. Excess-trade regressions across covariance estimators (Slide m-mv)
+## 4. Excess-trade regressions across covariance estimators
 me_lw      <- feols(e_norm ~ mv_lw   | fe + ek, mv_dt, cluster = ~ eid + f)
 me_hist    <- feols(e_norm ~ mv_hist | fe + ek, mv_dt, cluster = ~ eid + f)
 me_fac     <- feols(e_norm ~ mv_fac  | fe + ek, mv_dt[!is.na(mv_fac)], cluster = ~ eid + f)
@@ -227,7 +227,7 @@ print(etable(eu_g5_lw, eu_g10_lw, eu_dn_lw, eu_g5_c, eu_g10_c, eu_dn_c, eu_g5_ns
              headers = c("CRRA5-LW", "CRRA10-LW", "Down-LW", "CRRA5+ctrl", "CRRA10+ctrl", "Down+ctrl", "CRRA5 p<T-5", "CRRA10 p<T-5"),
              digits = 4))
 
-## 5. Residualized 20-bin scatter for Ledoit-Wolf (Slide m-mv figure: fig_mv_bins.pdf)
+## 5. Residualized 20-bin scatter for Ledoit-Wolf
 mv_dt[, `:=`(e_bp = e_norm * 1e4, mv_lw_bp = mv_lw * 1e4)]
 m_ey <- feols(e_bp ~ 1 | fe + ek, mv_dt)
 m_ex <- feols(mv_lw_bp ~ 1 | fe + ek, mv_dt)

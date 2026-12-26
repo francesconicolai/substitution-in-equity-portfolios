@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/20_fund_attributes.R
 # Purpose: Classify fund styles (diversified, sector, alternative, quant) and compute true t0 portfolio HHI.

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/12_other_investors_13f_ky.R
 # Purpose: Rebuild 13F institutional holdings panel following Koijen and Yogo (2019) conventions.

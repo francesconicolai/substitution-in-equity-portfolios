@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/11_other_investors_s12.R
 # Purpose: Build Thomson Reuters S12 mutual fund holdings panel around cash acquisitions.

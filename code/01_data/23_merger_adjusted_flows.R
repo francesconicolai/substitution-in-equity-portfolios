@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/23_merger_adjusted_flows.R
 # Purpose: Construct merger-adjusted monthly portfolio flows following Chen (2025).

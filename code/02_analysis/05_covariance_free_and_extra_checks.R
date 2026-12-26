@@ -1,12 +1,12 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/05_covariance_free_and_extra_checks.R
 # Purpose: (1) Covariance-free proportional scaling test with ek[wj] and ekl[wj]
-#              (covariance-free slide);
-#          (2) Merton ICAPM macro state-variable hedging (Slide m-eu);
+#;
+#          (2) Merton ICAPM macro state-variable hedging;
 #          (3) Pushback checks on near-twins rho >= 0.70, 6-characteristic cosine,
-#              and stock-level MSCI ESG similarity (Slide a-pushback).
+#              and stock-level MSCI ESG similarity.
 # ==============================================================================
 source("code/00_config.R")
 
@@ -167,7 +167,7 @@ out$cov_free <- list(
 rm(pos, pos_l, pre_cf, pre_l, m_pp, f2, fa, m_ek0, m_ek, m_ekl, m_lv_1, m_lv_2, m_lv_3,
    m_vc_1, m_vc_2, m_vc_3, p_vc_1, p_vc_2, p_vc_3, m_diff2, m_ek_invN, m_vc1_invN0); gc()
 
-## ---- 2. Near-twins (rho >= 0.60 and rho >= 0.70) (Slide a-pushback) ---------
+## ---- 2. Near-twins (rho >= 0.60 and rho >= 0.70) ---------
 cat("\n=== 2. NEAR-TWINS (rho >= 0.60 and rho >= 0.70) ===\n")
 mn <- setDT(read_parquet(p_work("main.parquet"),
                          col_select = c("eid", "f", "k", "wj", "wj100", "y", "rho", "fe", "ek")))[!is.na(y)]
@@ -194,7 +194,7 @@ print(etable(m_span, headers = "High-spanning R2", digits = 4))
 out$high_span <- c(b = coef(m_span)[[2]], se = se(m_span)[[2]], n = nobs(m_span))
 rm(fe_r2, m_span)
 
-## ---- 3. 6-Characteristic cosine proximity (Slide a-pushback) ----------------
+## ---- 3. 6-Characteristic cosine proximity ----------------
 cat("\n=== 3. 6-CHARACTERISTIC COSINE PROXIMITY ===\n")
 ev <- setDT(read_parquet(p_work("ev.parquet")))[, .(eid, j, A = as.Date(A))]
 ev[, mo0 := ceiling_date(A %m-% months(1), "month") - days(1)]
@@ -232,7 +232,7 @@ print(etable(m_ch_cos, headers = "6-Char Cosine (wj100)", digits = 4))
 out$char_cos <- c(b = coef(m_ch_cos)[[1]], se = se(m_ch_cos)[[1]], n = nobs(m_ch_cos))
 rm(cq, bt, ch, ek_ch, Jmat, Kmat, mn_ch, m_ch_cos); gc()
 
-## ---- 4. Merton ICAPM macro state-variable hedging (Slide m-eu) --------------
+## ---- 4. Merton ICAPM macro state-variable hedging --------------
 cat("\n=== 4. MERTON ICAPM MACRO STATE-VARIABLE HEDGING ===\n")
 frb <- read_wrds_dt("frb_all/rates_monthly", col_select = c("date", "gs10", "tb3ms", "baa", "aaa"))
 frb[, mo := ceiling_date(as.Date(date), "month") - days(1)]
@@ -319,7 +319,7 @@ out$icapm     <- c(b = coef(m_ic_cos)[[1]], se = se(m_ic_cos)[[1]], rankcor = me
 out$icapm_cov <- c(b = coef(m_ic_cov)[[1]], se = se(m_ic_cov)[[1]], rankcor = med_rk_cov, n = nobs(m_ic_cov))
 rm(mn, mn_ic, ek_ic, rk_ic, msf, mac, frb, cboe, vix_m, m_ic_cos, m_ic_cov); gc()
 
-## ---- 5. Stock-level MSCI ESG similarity (Slide a-pushback) ------------------
+## ---- 5. Stock-level MSCI ESG similarity ------------------
 cat("\n=== 5. STOCK-LEVEL MSCI ESG SIMILARITY ===\n")
 con <- db_connect()
 db_exec(con, sprintf("

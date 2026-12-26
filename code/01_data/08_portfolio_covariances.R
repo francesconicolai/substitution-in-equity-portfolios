@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/08_portfolio_covariances.R
 # Purpose: Compute annualized covariances cov(r_k, r_{f,-j}) with each holder's pre-event portfolio.

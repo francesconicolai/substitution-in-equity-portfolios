@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/04_pre_and_entry_panels.R
 # Purpose: Materialize active fund-events (fea) and the deal-stock pair universe (pairs_all).

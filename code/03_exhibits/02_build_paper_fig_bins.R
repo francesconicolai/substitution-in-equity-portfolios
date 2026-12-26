@@ -1,9 +1,9 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/03_exhibits/02_build_paper_fig_bins.R
 # Purpose: Build single-panel publication Figure 1 (paper/figures/fig_bins.pdf
-#          and .png) with smooth red mean-variance counterfactual curve.
+#          and.png) with smooth red mean-variance counterfactual curve.
 # ==============================================================================
 source("code/00_config.R")
 source("code/lib/paperfig.R")

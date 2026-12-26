@@ -1,10 +1,10 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/11_construction_checks.R
 # Purpose: Sample construction checks S0-S9 (CRSP-priced weights, common stocks,
 #          diversified/sector, post-2010, equity/TNA, quarter-end, common-stock
-#          denominator) and rebuilt KY-13F / Chen-S12 panels (Slide a-const).
+#          denominator) and rebuilt KY-13F / Chen-S12 panels.
 # ==============================================================================
 source("code/00_config.R")
 source("code/lib/bb.R")

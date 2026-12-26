@@ -1,9 +1,9 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/03_oriv_and_ffn_bias.R
-# Purpose: Split-window ORIV for phi (Slides m-mv, a-oriv) and exact translation
-#          into FFN26 elasticity bias across 500 holder portfolios (Slides m-implic, a-oriv).
+# Purpose: Split-window ORIV for phi and exact translation
+#          into FFN26 elasticity bias across 500 holder portfolios.
 # ==============================================================================
 source("code/00_config.R")
 source("code/lib/bb.R")

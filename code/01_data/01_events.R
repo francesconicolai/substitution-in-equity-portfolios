@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/01_data/01_events.R
 # Purpose: Build sample of 100%-cash US acquisitions (2002-2024) from CRSP delistings and SDC M&A.

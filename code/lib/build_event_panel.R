@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package (Shared Library)
+# Substitution in Equity Portfolios - Replication Package (Shared Library)
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/lib/build_event_panel.R
 # Purpose: Generic DuckDB event-panel builder for IPOs, spin-offs, voluntary exits, and index additions.

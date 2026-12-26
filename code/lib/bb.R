@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package (Shared Library)
+# Substitution in Equity Portfolios - Replication Package (Shared Library)
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/lib/bb.R
 # Purpose: Deal-level Bayesian bootstrap (OLS and 2SLS) with nested fixed effects.

@@ -1,10 +1,10 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/17_us_cross_dataset_and_china.R
 # Purpose: Cross-dataset replication battery on 4 US datasets (CRSP MF Full,
-#          CRSP N-PORT >= 2019Q3, Thomson S12, 13F Institutions; Slide m-extval)
-#          and Chinese active mutual funds (CSMAR 2006-2024; Slide m-global2x2).
+#          CRSP N-PORT >= 2019Q3, Thomson S12, 13F Institutions)
+#          and Chinese active mutual funds (CSMAR 2006-2024).
 # ==============================================================================
 source("code/00_config.R")
 
@@ -142,7 +142,7 @@ res$s12 <- run_us_other("pss12.parquet", "sims12.parquet", "iias12.duckdb", "Tho
 cat("\n=== 4. 13F INSTITUTIONS ===\n")
 res$inst_13f <- run_us_other("ps13f.parquet", "sim13f.parquet", "iia13f.duckdb", "13F Inst.")
 
-## ---- 5. China CSMAR Active Mutual Funds (2006-2024; Slide m-global2x2) ------
+## ---- 5. China CSMAR Active Mutual Funds (2006-2024) ------
 cat("\n=== 5. CHINESE ACTIVE MUTUAL FUNDS (CSMAR, 2006-2024) ===\n")
 con_cn <- db_connect()
 db_exec(con_cn, "

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/01_main_sticky_benchmark.R
 # Purpose: Core intensive-margin DiD (m-main, a-oriv), sticky weights and turnover
@@ -46,7 +46,7 @@ m_main <- list(
   phi      = feols(y ~ xm          | fe + ek, s,               cluster = cl)
 )
 
-## 2. Sticky positions, traded-only, and high-turnover funds (Slide m-sticky)
+## 2. Sticky positions, traded-only, and high-turnover funds
 fa <- setDT(read_parquet(p_work("fattr.parquet")))
 d  <- merge(d, fa, by = "f", all.x = TRUE)
 s  <- merge(s, fa, by = "f", all.x = TRUE)
@@ -66,7 +66,7 @@ m_sticky <- list(
   hi_turn    = feols(y    ~ wj100:rho | fe + ek, s[!is.na(turn) & turn >= turn_hi], cluster = cl)
 )
 
-## 3. Leave-one-out Lipper peer benchmark and active weight (Slides a-bench, a-pushback)
+## 3. Leave-one-out Lipper peer benchmark and active weight
 bn  <- setDT(read_parquet(p_work("bench.parquet")))
 fev <- setDT(read_parquet(p_work("fea.parquet")))[, .(eid, f, eqv0)]
 s   <- merge(s, fev, by = c("eid", "f"), all.x = TRUE)
@@ -82,7 +82,7 @@ m_bench <- list(
   sep_top    = feols(y ~ wj100:top + bj100:top | fe + ek, sb, cluster = cl)
 )
 
-## Sample summary statistics (Slides m-data, m-main, m-sticky, a-bench)
+## Sample summary statistics
 con_mw <- db_connect()
 tmw <- db_query(con_mw, sprintf("
   WITH ev AS (SELECT eid, j, last_day(CAST(A AS DATE) - INTERVAL 1 MONTH) AS mo FROM read_parquet('%s')),

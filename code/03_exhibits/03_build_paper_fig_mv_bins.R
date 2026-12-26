@@ -1,8 +1,8 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/03_exhibits/03_build_paper_fig_mv_bins.R
-# Purpose: Build publication Figure 2 (paper/figures/fig_mv_bins.pdf and .png)
+# Purpose: Build publication Figure 2 (paper/figures/fig_mv_bins.pdf and.png)
 #          plotting actual excess trades against multivariate mean-variance
 #          predicted trades (Ledoit-Wolf shrinkage covariance).
 # ==============================================================================
@@ -22,7 +22,7 @@ fwrite(bins_mv, "paper/figures/fig_mv_bins_data.csv")
 
 res_mv <- readRDS(p_work("res_04_mv_horse_race.rds"))
 lw_slope <- as.numeric(res_mv$me_lw[1, "Estimate"])
-lw_lab   <- sprintf("Actual excess trades (slope = %s%.2f)", ifelse(lw_slope < 0, "\u2212", "+"), abs(lw_slope))
+lw_lab   <- sprintf("Actual excess trades (slope = %s%.2f)", ifelse(lw_slope < 0, "\u2212", ""), abs(lw_slope))
 
 xr <- range(bins_mv$x)
 

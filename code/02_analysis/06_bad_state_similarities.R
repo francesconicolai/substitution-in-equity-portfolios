@@ -1,9 +1,9 @@
 # ==============================================================================
-# Asset Diversion and IIA - Replication Package
+# Substitution in Equity Portfolios - Replication Package
 # Authors: Francesco Nicolai and Simona Risteska
 # Script: code/02_analysis/06_bad_state_similarities.R
 # Purpose: Estimate main DiD across all 5 bad-state FFN similarity measures
-#          (Slides m-eu and a-sim).
+#.
 # ==============================================================================
 source("code/00_config.R")
 
