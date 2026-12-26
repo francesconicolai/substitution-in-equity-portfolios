@@ -9,7 +9,7 @@
 # Usage (from the project root):
 #   Rscript code/run_all.R                     # Full replication (data + analysis + exhibits + paper)
 #   Rscript code/run_all.R --stage=data        # Stage 1: build panels and intermediate data (24 scripts)
-#   Rscript code/run_all.R --stage=analysis    # Stage 2: run all empirical analyses (22 scripts)
+#   Rscript code/run_all.R --stage=analysis    # Stage 2: run all empirical analyses (26 scripts)
 #   Rscript code/run_all.R --stage=exhibits    # Stage 3: generate Table 1 + Figures 1-6 (4 scripts)
 #   Rscript code/run_all.R --stage=paper       # Stage 4: compile paper/Substitution_in_Equity_Portfolios.pdf
 #   Rscript code/run_all.R --skip-existing     # Skip steps whose primary output already exists
@@ -117,7 +117,7 @@ STEPS <- list(
   step("data", "code/01_data/23_merger_adjusted_flows.R",         output = p_work("flows2.parquet")),
   step("data", "code/01_data/24_zero_entry_universe.R",           output = p_work("zero_entry.parquet")),
 
-  # ---- Stage 2: Empirical analyses backing the paper (22 scripts) ------------
+  # ---- Stage 2: Empirical analyses backing the paper (26 scripts) ------------
   # Note: 14 runs before 03 because 03 reads fe_exposure.parquet produced by 14.
   step("analysis", "code/02_analysis/01_main_sticky_benchmark.R",              output = p_work("res_01_main_sticky_bench.rds")),
   step("analysis", "code/02_analysis/02_lipper_rebalancing_controls.R",        output = p_work("res_02_lipper_rebal.rds")),
@@ -141,6 +141,10 @@ STEPS <- list(
   step("analysis", "code/02_analysis/20_holding_count_stability.R",            output = p_work("res_20_slot_stability.rds")),
   step("analysis", "code/02_analysis/21_slot_mechanism_and_stock_mergers.R",   output = p_work("res_21_slot_mech_and_stock.rds")),
   step("analysis", "code/02_analysis/22_graves_lipper_coverage.R",             output = "out/graves_lipper/observable_forecast.csv"),
+  step("analysis", "code/02_analysis/23_sole_peer_isolation.R",                output = p_work("res_23_sole_peer_isolation.rds")),
+  step("analysis", "code/02_analysis/24_multitarget_clusters.R",               output = p_work("res_24_multitarget_clusters.rds")),
+  step("analysis", "code/02_analysis/25_dynamic_horizon_and_survival.R",       output = p_work("res_25_dynamic_survival.rds")),
+  step("analysis", "code/02_analysis/26_oos_diversion_horse_race.R",           output = p_work("res_26_oos_horse_race.rds")),
 
   # ---- Stage 3: Paper exhibits (Table 1 + Figures 1-6; 4 scripts) ------------
   step("exhibits", "code/03_exhibits/01_summary_stats.R",            output = c(p_work("res_summary_stats.rds"), file.path(PAPER_TAB_DIR, "tab_summary_stats.tex"))),
