@@ -29,7 +29,7 @@ All paths and compute limits are centralized in `code/00_config.R` and overridde
 
 ---
 
-## 2. Data Availability and Provenance Statements
+## 2. Data
 
 This paper uses proprietary institutional holdings, equity return, and M&A databases accessed via Wharton Research Data Services (WRDS), combined with three public time-series datasets. Because WRDS license agreements prohibit redistribution of raw data, replicators must obtain institutional WRDS access to the tables listed below.
 
