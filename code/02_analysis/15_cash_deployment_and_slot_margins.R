@@ -297,7 +297,7 @@ rm(ze, ze_est); gc()
 
 ## ---- 4b. De novo unheld stock selection (excluding prior 3-year holdings) ---
 cat("\n=== 4b. DE NOVO UNHELD STOCK SELECTION (EXCL. PRIOR 3Y HOLDINGS) ===\n")
-con_dn <- db_connect("iia.duckdb", read_only = TRUE)
+con_dn <- db_connect("iia.duckdb", read_only = TRUE, threads = 6)
 denovo <- db_query(con_dn, sprintf("
   WITH fa AS (SELECT f, lipper FROM read_parquet('%s') WHERE lipper IS NOT NULL),
        fea_s AS (
@@ -318,20 +318,20 @@ denovo <- db_query(con_dn, sprintf("
          FROM fea_s a JOIN h hp ON hp.f = a.f AND hp.mv > 0
            AND CAST(hp.r AS DATE) <= a.r0 AND CAST(hp.r AS DATE) >= a.r0 - INTERVAL 1095 DAY
        ),
-       cand_pool AS (
-         SELECT a.eid, a.f, a.r1, a.holder, rd.k, rd.rho,
-                coalesce(hl.n_peer_hold, 0)::DOUBLE / nullif(nl.n_lip_f - 1, 0) AS peer_own,
-                row_number() OVER (PARTITION BY a.eid, a.f ORDER BY hash(rd.k, a.eid, a.f)) AS rn
+       cand AS (
+         SELECT a.eid, a.f, a.r1, a.lipper, a.holder, rd.k, rd.rho
          FROM fea_s a
          JOIN rho_d rd ON rd.eid = a.eid AND rd.k <> a.j
          JOIN n_lip nl ON nl.eid = a.eid AND nl.lipper = a.lipper AND nl.n_lip_f > 1
-         LEFT JOIN h0_lip hl ON hl.eid = a.eid AND hl.lipper = a.lipper AND hl.k = rd.k
          ANTI JOIN held_3y h3 ON h3.eid = a.eid AND h3.f = a.f AND h3.k = rd.k
-       ),
-       cand AS (SELECT * FROM cand_pool WHERE rn <= 40)
-  SELECT c.eid, c.f, c.k, c.holder, c.rho, c.peer_own,
+         QUALIFY row_number() OVER (PARTITION BY a.eid, a.f ORDER BY hash(rd.k, a.eid, a.f)) <= 40
+       )
+  SELECT c.eid, c.f, c.k, c.holder, c.rho,
+         coalesce(hl.n_peer_hold, 0)::DOUBLE / nullif(nl.n_lip_f - 1, 0) AS peer_own,
          CASE WHEN h1.k IS NOT NULL THEN 10000.0 ELSE 0.0 END AS entry_bp
   FROM cand c
+  JOIN n_lip nl ON nl.eid = c.eid AND nl.lipper = c.lipper
+  LEFT JOIN h0_lip hl ON hl.eid = c.eid AND hl.lipper = c.lipper AND hl.k = c.k
   LEFT JOIN h h1 ON h1.f = c.f AND CAST(h1.r AS DATE) = c.r1 AND h1.k = c.k AND h1.mv > 0
 ", p_work("fattr.parquet"), p_work("rho_all.parquet")))
 dbDisconnect(con_dn, shutdown = TRUE)

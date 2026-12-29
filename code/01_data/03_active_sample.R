@@ -10,13 +10,18 @@ source("code/00_config.R")
 suppressMessages({library(duckdb); library(data.table)})
 W <- WORK_DIR
 con <- db_connect("iia.duckdb")
-## portfolio classification: active = domestic equity objective, never index or ETF/ETN flagged
+## portfolio classification: active = domestic equity objective, date-bounded portno map, never index/ETF flagged or named
 dbExecute(con, sql_path("CREATE OR REPLACE TABLE act AS
   SELECT m.crsp_portno f
   FROM read_parquet('{MF:crsp_portno_map}') m
-  JOIN read_parquet('{MF:fund_summary2}') s USING (crsp_fundno)
+  JOIN read_parquet('{MF:fund_summary2}') s
+    ON m.crsp_fundno = s.crsp_fundno AND s.caldt BETWEEN m.begdt AND coalesce(m.enddt, DATE '2100-01-01')
   GROUP BY 1
-  HAVING bool_or(s.crsp_obj_cd LIKE 'ED%') AND NOT bool_or(s.index_fund_flag IS NOT NULL) AND NOT bool_or(s.et_flag IS NOT NULL)"))
+  HAVING bool_or(s.crsp_obj_cd LIKE 'ED%')
+     AND NOT bool_or(s.index_fund_flag IS NOT NULL)
+     AND NOT bool_or(s.et_flag IS NOT NULL)
+     AND NOT bool_or(regexp_matches(upper(coalesce(s.fund_name, '')),
+       'INDEX|INDX|IDX|S&P|DOW JONES|WILSHIRE|RUSSELL|NASDAQ|MSCI|FTSE|ETF|ISHARES|SPDR|VIPER|PROSHARES|DIREXION'))"))
 cat("active portfolios:", dbGetQuery(con, sql_path("SELECT count(*) FROM act"))[[1]], "\n")
 ## SIC of target and of k at announcement month
 dbExecute(con, sql_path("CREATE OR REPLACE TABLE sic AS SELECT e.eid, m.permno, m.hsiccd FROM ev e JOIN msf m ON m.mo = last_day(e.A - INTERVAL 1 MONTH)"))

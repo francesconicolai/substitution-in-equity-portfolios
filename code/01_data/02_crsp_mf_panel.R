@@ -18,15 +18,41 @@ dbExecute(con, sql_path("CREATE OR REPLACE TABLE ev AS SELECT * FROM ev_r"))
 ## monthly CRSP: split factor and listing status
 dbExecute(con, sql_path("CREATE OR REPLACE TABLE msf AS SELECT permno, last_day(date) mo, cfacshr, abs(prc) prc, ret, hsiccd
   FROM read_parquet('{WRDS}/crsp_a_stock/msf/*.parquet') WHERE date >= '1996-01-01'"))
-## stock holdings, split-adjusted shares
+## stock holdings, split-adjusted shares; coalesce missing permno via historical ncusip and keep latest eff_dt per (f, r, k)
 dbExecute(con, sql_path("CREATE OR REPLACE TABLE h AS
-  WITH x AS (SELECT crsp_portno::BIGINT f, TRY_CAST(report_dt AS DATE) r, TRY_CAST(permno AS BIGINT) k,
-                    TRY_CAST(nbr_shares AS DOUBLE) sh, TRY_CAST(market_val AS DOUBLE) mv
-             FROM read_parquet('{MF:holdings}', union_by_name = true))
-  SELECT x.f, x.r, x.k, sum(x.sh * m.cfacshr) ash, sum(x.mv) mv
-  FROM x JOIN msf m ON m.permno = x.k AND m.mo = last_day(x.r)
-  WHERE x.k IS NOT NULL AND x.r IS NOT NULL AND x.sh > 0 AND x.mv > 0 AND m.cfacshr > 0
-  GROUP BY 1,2,3"))
+  WITH nm AS (SELECT permno, ncusip, namedt, nameendt
+              FROM read_parquet('{WRDS}/crsp_a_stock/msenames/*.parquet') WHERE ncusip IS NOT NULL),
+       h_has AS (
+         SELECT crsp_portno::BIGINT f, TRY_CAST(report_dt AS DATE) r, TRY_CAST(eff_dt AS DATE) ed,
+                TRY_CAST(permno AS BIGINT) k, TRY_CAST(nbr_shares AS DOUBLE) sh, TRY_CAST(market_val AS DOUBLE) mv
+         FROM read_parquet('{MF:holdings}', union_by_name = true)
+         WHERE permno IS NOT NULL AND TRY_CAST(report_dt AS DATE) IS NOT NULL
+           AND TRY_CAST(nbr_shares AS DOUBLE) > 0 AND TRY_CAST(market_val AS DOUBLE) > 0
+       ),
+       h_miss AS (
+         SELECT raw.f, raw.r, raw.ed, nm.permno::BIGINT k, raw.sh, raw.mv
+         FROM (
+           SELECT crsp_portno::BIGINT f, TRY_CAST(report_dt AS DATE) r, TRY_CAST(eff_dt AS DATE) ed,
+                  substr(trim(cusip), 1, 8) cusip8, TRY_CAST(nbr_shares AS DOUBLE) sh, TRY_CAST(market_val AS DOUBLE) mv
+           FROM read_parquet('{MF:holdings}', union_by_name = true)
+           WHERE permno IS NULL AND cusip IS NOT NULL AND TRY_CAST(report_dt AS DATE) IS NOT NULL
+             AND TRY_CAST(nbr_shares AS DOUBLE) > 0 AND TRY_CAST(market_val AS DOUBLE) > 0
+         ) raw
+         JOIN nm ON nm.ncusip = raw.cusip8
+         WHERE raw.r BETWEEN nm.namedt AND nm.nameendt
+       ),
+       by_ed AS (
+         SELECT u.f, u.r, u.k, u.ed, sum(u.sh * m.cfacshr) ash, sum(u.mv) mv
+         FROM (SELECT * FROM h_has UNION ALL SELECT * FROM h_miss) u
+         JOIN msf m ON m.permno = u.k AND m.mo = last_day(u.r)
+         WHERE m.cfacshr > 0
+         GROUP BY 1, 2, 3, 4
+       )
+  SELECT f, r, k,
+         arg_max(ash, coalesce(ed, DATE '1900-01-01')) ash,
+         arg_max(mv,  coalesce(ed, DATE '1900-01-01')) mv
+  FROM by_ed
+  GROUP BY 1, 2, 3"))
 dbExecute(con, sql_path("CREATE OR REPLACE TABLE fr AS SELECT f, r, sum(mv) eqv, count(*) nh FROM h GROUP BY 1,2"))
 cat("holdings rows:", dbGetQuery(con, sql_path("SELECT count(*) FROM h"))[[1]], "\n")
 

@@ -55,9 +55,18 @@ db_exec(con, "
   WHERE trim(sedol) IN (SELECT DISTINCT sedol FROM sdc_raw WHERE sedol IS NOT NULL);
 
   CREATE TABLE sedol_map AS
-  SELECT s.sedol, min(c.fsym_security_id) AS fsym_id
-  FROM sedol_hits s JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_regional_id = s.reg_id
-  WHERE c.fsym_security_id IS NOT NULL GROUP BY s.sedol;
+  SELECT sedol, fsym_id FROM (
+    SELECT s.sedol, c.fsym_security_id AS fsym_id,
+           row_number() OVER (
+             PARTITION BY s.sedol
+             ORDER BY CASE WHEN c.fsym_security_id = c.fsym_primary_equity_id THEN 0 ELSE 1 END,
+                      CASE WHEN c.fref_security_type = 'SHARE' THEN 0 ELSE 1 END,
+                      c.fsym_security_id
+           ) AS rn
+    FROM sedol_hits s JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_regional_id = s.reg_id
+    WHERE c.fsym_security_id IS NOT NULL
+      AND c.fref_security_type IN ('SHARE', 'ADR', 'DR', 'GDR')
+  ) t WHERE rn = 1;
 
   CREATE TABLE cusip_hits AS
   SELECT DISTINCT substr(trim(cusip), 1, 6) AS cusip6, fsym_id
@@ -65,16 +74,27 @@ db_exec(con, "
   WHERE substr(trim(cusip), 1, 6) IN (SELECT DISTINCT cusip6 FROM sdc_raw WHERE cusip6 IS NOT NULL);
 
   CREATE TABLE cusip_map AS
-  SELECT cusip6, min(sec_id) AS fsym_id
-  FROM (
-    SELECT h.cusip6, c.fsym_security_id AS sec_id FROM cusip_hits h
-    JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_security_id = h.fsym_id
-    WHERE c.fsym_security_id IS NOT NULL
-    UNION ALL
-    SELECT h.cusip6, c.fsym_security_id AS sec_id FROM cusip_hits h
-    JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_regional_id = h.fsym_id
-    WHERE c.fsym_security_id IS NOT NULL
-  ) t GROUP BY cusip6;
+  SELECT cusip6, fsym_id FROM (
+    SELECT cusip6, sec_id AS fsym_id,
+           row_number() OVER (PARTITION BY cusip6 ORDER BY is_prim, is_share, sec_id) AS rn
+    FROM (
+      SELECT h.cusip6, c.fsym_security_id AS sec_id,
+             CASE WHEN c.fsym_security_id = c.fsym_primary_equity_id THEN 0 ELSE 1 END AS is_prim,
+             CASE WHEN c.fref_security_type = 'SHARE' THEN 0 ELSE 1 END AS is_share
+      FROM cusip_hits h
+      JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_security_id = h.fsym_id
+      WHERE c.fsym_security_id IS NOT NULL
+        AND c.fref_security_type IN ('SHARE', 'ADR', 'DR', 'GDR')
+      UNION ALL
+      SELECT h.cusip6, c.fsym_security_id AS sec_id,
+             CASE WHEN c.fsym_security_id = c.fsym_primary_equity_id THEN 0 ELSE 1 END AS is_prim,
+             CASE WHEN c.fref_security_type = 'SHARE' THEN 0 ELSE 1 END AS is_share
+      FROM cusip_hits h
+      JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_regional_id = h.fsym_id
+      WHERE c.fsym_security_id IS NOT NULL
+        AND c.fref_security_type IN ('SHARE', 'ADR', 'DR', 'GDR')
+    ) u
+  ) t WHERE rn = 1;
 
   CREATE TABLE ev_g AS
   WITH m1 AS (
@@ -97,9 +117,20 @@ db_exec(con, "
 cat("=== 2. ACTIVE FUNDS, PRE-DEAL REVEALED MANDATES, AND CLEAN DELISTING FILTER ===\n")
 db_exec(con, "
   CREATE TABLE act_f AS
-  SELECT DISTINCT factset_fund_id AS f
-  FROM read_parquet('{WRDS}/factset_own/own_ent_funds/*.parquet')
-  WHERE active_flag = 1 AND (etf_type IS NULL OR trim(CAST(etf_type AS VARCHAR)) = '');
+  SELECT DISTINCT f.factset_fund_id AS f
+  FROM read_parquet('{WRDS}/factset_own/own_ent_funds/*.parquet') f
+  LEFT JOIN read_parquet('{WRDS}/factset_common/sym_entity/*.parquet') fn
+    ON fn.factset_entity_id = f.factset_fund_id
+  WHERE f.fund_type = 'OEF'
+    AND (f.etf_type IS NULL OR trim(CAST(f.etf_type AS VARCHAR)) = '')
+    AND coalesce(f.style, '') <> 'Index'
+    AND NOT regexp_matches(upper(coalesce(fn.entity_proper_name, '')),
+      'INDEX|INDX|IDX|ETF|SPDR|ISHARES|TRACKER|PASSIVE|MSCI |S&P 500|FTSE 100|EURO STOXX|TOPIX|NIKKEI 225')
+    AND f.factset_fund_id NOT IN (
+      SELECT DISTINCT factset_feeder_fund_id
+      FROM read_parquet('{WRDS}/factset_own/own_ent_funds_feeder_master/*.parquet')
+      WHERE factset_feeder_fund_id IS NOT NULL
+    );
 
   CREATE TABLE h_g AS
   SELECT o.factset_fund_id AS f, CAST(o.report_date AS DATE) AS r, o.fsym_id AS k,

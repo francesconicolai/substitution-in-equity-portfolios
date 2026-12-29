@@ -146,20 +146,59 @@ res$inst_13f <- run_us_other("ps13f.parquet", "sim13f.parquet", "iia13f.duckdb",
 cat("\n=== 5. CHINESE ACTIVE MUTUAL FUNDS (CSMAR, 2006-2024) ===\n")
 con_cn <- db_connect()
 db_exec(con_cn, "
-  CREATE TABLE mret AS
+  CREATE TABLE mret0 AS
   SELECT lpad(CAST(stkcd AS VARCHAR), 6, '0') stkcd,
-         CAST(strptime(CAST(trdmnt AS VARCHAR), '%Y%m') AS DATE) mo, mretwd ret
-  FROM read_parquet('{WRDS}/csmar_trade/trd_mnth/*.parquet') WHERE mretwd IS NOT NULL;
+         CAST(strptime(CAST(trdmnt AS VARCHAR), '%Y%m') AS DATE) mo,
+         mretwd ret, mretnd, mclsprc
+  FROM read_parquet('{WRDS}/csmar_trade/trd_mnth/*.parquet')
+  WHERE mretwd IS NOT NULL AND markettype IN (1, 4, 16, 32, 64);
+  CREATE TABLE mret AS
+  WITH lag_m AS (
+    SELECT stkcd, mo, ret, mretnd, mclsprc,
+           lag(mclsprc) OVER (PARTITION BY stkcd ORDER BY mo) p_lag,
+           lag(mo) OVER (PARTITION BY stkcd ORDER BY mo) mo_lag
+    FROM mret0
+  ),
+  sp AS (
+    SELECT stkcd, mo, ret,
+           CASE WHEN p_lag > 0 AND mclsprc > 0 AND mretnd IS NOT NULL
+                     AND date_diff('month', mo_lag, mo) = 1
+                     AND (1 + mretnd) * p_lag / mclsprc BETWEEN 0.05 AND 20
+                     AND abs((1 + mretnd) * p_lag / mclsprc - 1) > 0.05
+                THEN (1 + mretnd) * p_lag / mclsprc ELSE 1.0 END AS split_r
+    FROM lag_m
+  )
+  SELECT stkcd, mo, ret,
+         exp(sum(ln(split_r)) OVER (PARTITION BY stkcd ORDER BY mo)) AS cum_split
+  FROM sp;
+  CREATE TABLE co_delist AS
+  SELECT DISTINCT lpad(CAST(stkcd AS VARCHAR), 6, '0') stkcd
+  FROM read_parquet('{WRDS}/csmar_trade/trd_co/*.parquet')
+  WHERE statco = 'D';
   CREATE TABLE last_mo AS SELECT stkcd, max(mo) last_m FROM mret GROUP BY 1;
   CREATE TABLE delist AS
-  SELECT stkcd j, last_m FROM last_mo
-  WHERE last_m >= DATE '2006-01-01' AND last_m <= (SELECT max(last_m) - INTERVAL 6 MONTH FROM last_mo);
-  CREATE TABLE fh AS
-  SELECT masterfundcode f, CAST(enddate AS DATE) r, lpad(CAST(symbol AS VARCHAR), 6, '0') k,
-         sum(shares) sh, sum(marketvalue) mv
-  FROM read_parquet('{WRDS}/csmar_funds/fund_portfolio_stock/*.parquet')
-  WHERE month(CAST(enddate AS DATE)) IN (6, 12) AND shares > 0 AND marketvalue > 0
+  SELECT l.stkcd j, l.last_m FROM last_mo l
+  SEMI JOIN co_delist d ON d.stkcd = l.stkcd
+  WHERE l.last_m >= DATE '2006-01-01' AND l.last_m <= (SELECT max(last_m) - INTERVAL 6 MONTH FROM last_mo);
+  CREATE TABLE act_cn AS
+  SELECT DISTINCT masterfundcode
+  FROM read_parquet('{WRDS}/csmar_funds/fund_maininfo/*.parquet')
+  WHERE isindexfund = 2 AND isetf = 2 AND isqdii = 2 AND isactiveorpassive = 1
+    AND category IN ('Stock Fund', 'Hybrid Fund');
+  CREATE TABLE fh_raw AS
+  SELECT p.masterfundcode f, CAST(p.enddate AS DATE) r, lpad(CAST(p.symbol AS VARCHAR), 6, '0') k,
+         sum(p.shares) sh, sum(p.marketvalue) mv
+  FROM read_parquet('{WRDS}/csmar_funds/fund_portfolio_stock/*.parquet') p
+  SEMI JOIN act_cn a ON a.masterfundcode = p.masterfundcode
+  WHERE p.reporttypeid IN (5, 6) AND p.investmenttype = 3
+    AND month(CAST(p.enddate AS DATE)) IN (6, 12) AND p.shares > 0 AND p.marketvalue > 0
   GROUP BY 1, 2, 3;
+  CREATE TABLE fh AS
+  SELECT h.f, h.r, h.k,
+         h.sh / coalesce(m.cum_split, 1.0) AS sh,
+         h.mv
+  FROM fh_raw h
+  LEFT JOIN mret m ON m.stkcd = h.k AND m.mo = date_trunc('month', h.r);
   CREATE TABLE fcnt AS SELECT f, r, count(*) n_stk, sum(mv) tot_mv FROM fh GROUP BY 1, 2 HAVING count(*) >= 20;
   CREATE TABLE fh2 AS SELECT h.f, h.r, h.k, h.sh, h.mv, h.mv / c.tot_mv w, c.n_stk, c.tot_mv FROM fh h JOIN fcnt c USING (f, r);
   CREATE TABLE ev_cn AS

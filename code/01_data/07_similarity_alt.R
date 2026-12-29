@@ -20,12 +20,11 @@ suppressMessages({library(arrow); library(data.table)})
 W <- WORK_DIR
 ev <- setDT(read_parquet(file.path(W, "ev.parquet")))
 pairs <- setDT(read_parquet(file.path(W, "pairs_all.parquet")))
-msf <- read_wrds_dt("crsp_a_stock/msf", col_select = c("permno", "date", "ret", "prc", "shrout"))
+msf <- read_wrds_dt("crsp_a_stock/msf", col_select = c("permno", "date", "ret"))
 msf <- msf[date >= as.Date("1996-01-01") & !is.na(ret)]
 msf[, mo := as.IDate(format(date, "%Y-%m-01"))]
-setorder(msf, permno, date)
-msf[, cap_l := shift(abs(prc) * shrout), by = permno]
-mkt <- msf[!is.na(cap_l), .(mret = sum(ret * cap_l) / sum(cap_l)), by = mo]
+ff <- read_wrds_dt("ff_all/factors_monthly", col_select = c("date", "mktrf", "rf"))
+mkt <- ff[, .(mo = as.IDate(format(date, "%Y-%m-01")), mret = mktrf + rf)]
 setkey(msf, mo)
 ## weighted correlation of vector y with each column of X, pairwise complete, weights w (length T)
 wcorm <- function(X, y, w) {

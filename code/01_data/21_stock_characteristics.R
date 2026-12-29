@@ -14,7 +14,7 @@ source("code/00_config.R")
 suppressMessages({library(duckdb); library(data.table); library(arrow)})
 W <- WORK_DIR
 con <- db_connect()
-dbExecute(con, sql_path("CREATE TABLE msf AS SELECT permno, last_day(date) mo, ret, abs(prc) * shrout / 1000 me
+dbExecute(con, sql_path("CREATE TABLE msf AS SELECT permno, permco, last_day(date) mo, ret, abs(prc) * shrout / 1000 me
   FROM read_parquet('{WRDS}/crsp_a_stock/msf/*.parquet') WHERE date >= '1999-01-01'"))
 dbExecute(con, sql_path("CREATE TABLE nm AS SELECT permno, namedt, nameendt, shrcd, exchcd FROM read_parquet('{WRDS}/crsp_a_stock/msenames/*.parquet')"))
 dbExecute(con, sql_path("CREATE TABLE lnk AS SELECT gvkey, lpermno permno, linkdt, coalesce(linkenddt, DATE '2100-01-01') linkenddt
@@ -22,21 +22,28 @@ dbExecute(con, sql_path("CREATE TABLE lnk AS SELECT gvkey, lpermno permno, linkd
 dbExecute(con, sql_path("CREATE TABLE fa AS SELECT gvkey, datadate, \"at\" at_, seq, ceq, pstk, pstkrv, pstkl, txditc, lt, revt, cogs, xsga, xint, dvc
   FROM read_parquet('{WRDS}/comp_na_daily_all/funda/*.parquet')
   WHERE indfmt = 'INDL' AND datafmt = 'STD' AND popsrc = 'D' AND consol = 'C' AND datadate >= '1996-01-01'"))
-dbExecute(con, sql_path("CREATE TABLE be AS SELECT gvkey, datadate,
+dbExecute(con, sql_path("CREATE TABLE be AS
+  WITH fa_l AS (
+    SELECT *, lag(at_) OVER (PARTITION BY gvkey ORDER BY datadate) lat_,
+              lag(datadate) OVER (PARTITION BY gvkey ORDER BY datadate) ldt
+    FROM fa
+  )
+  SELECT gvkey, datadate,
     coalesce(seq, ceq + coalesce(pstk, 0), at_ - lt) + coalesce(txditc, 0) - coalesce(pstkrv, pstkl, pstk, 0) be,
     at_,
     CASE WHEN cogs IS NOT NULL OR xsga IS NOT NULL OR xint IS NOT NULL
          THEN revt - coalesce(cogs, 0) - coalesce(xsga, 0) - coalesce(xint, 0) END op_num,
     dvc,
-    CASE WHEN lag(at_) OVER (PARTITION BY gvkey ORDER BY datadate) > 0
-         THEN at_ / lag(at_) OVER (PARTITION BY gvkey ORDER BY datadate) - 1 END inv
-  FROM fa"))
+    CASE WHEN lat_ > 0 AND date_diff('month', ldt, datadate) BETWEEN 11 AND 13
+         THEN at_ / lat_ - 1 END inv
+  FROM fa_l"))
 ## months needed: announcement month - 1 for all events
 dbExecute(con, sql_path(sprintf("CREATE TABLE mm AS SELECT DISTINCT last_day(date_trunc('month', A) - INTERVAL 1 MONTH) mo FROM read_parquet('%s')", file.path(W, "ev.parquet"))))
 dbExecute(con, sql_path("CREATE TABLE ch AS
-  WITH base AS (SELECT m.permno, m.mo, m.me FROM msf m JOIN mm USING (mo)
-                JOIN nm ON nm.permno = m.permno AND m.mo BETWEEN nm.namedt AND nm.nameendt
-                WHERE nm.shrcd IN (10, 11) AND nm.exchcd IN (1, 2, 3) AND m.me > 0),
+  WITH base0 AS (SELECT m.permno, m.permco, m.mo, m.me FROM msf m JOIN mm USING (mo)
+                 JOIN nm ON nm.permno = m.permno AND m.mo BETWEEN nm.namedt AND nm.nameendt
+                 WHERE nm.shrcd IN (10, 11) AND nm.exchcd IN (1, 2, 3) AND m.me > 0),
+       base AS (SELECT permno, mo, sum(me) OVER (PARTITION BY permco, mo) me FROM base0),
        mom AS (SELECT b.permno, b.mo, exp(sum(ln(greatest(1 + r.ret, 1e-6)))) - 1 mom, count(*) n FROM base b JOIN msf r ON r.permno = b.permno
                AND r.mo <= last_day(date_trunc('month', b.mo) - INTERVAL 1 MONTH)
                AND r.mo > last_day(date_trunc('month', b.mo) - INTERVAL 12 MONTH)

@@ -148,9 +148,18 @@ db_exec(con_fs, "
   WHERE trim(sedol) IN (SELECT DISTINCT sedol FROM sdc_raw WHERE sedol IS NOT NULL);
 
   CREATE TABLE sedol_map AS
-  SELECT s.sedol, min(c.fsym_security_id) AS fsym_id
-  FROM sedol_hits s JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_regional_id = s.reg_id
-  WHERE c.fsym_security_id IS NOT NULL GROUP BY s.sedol;
+  SELECT sedol, fsym_id FROM (
+    SELECT s.sedol, c.fsym_security_id AS fsym_id,
+           row_number() OVER (
+             PARTITION BY s.sedol
+             ORDER BY CASE WHEN c.fsym_security_id = c.fsym_primary_equity_id THEN 0 ELSE 1 END,
+                      CASE WHEN c.fref_security_type = 'SHARE' THEN 0 ELSE 1 END,
+                      c.fsym_security_id
+           ) AS rn
+    FROM sedol_hits s JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_regional_id = s.reg_id
+    WHERE c.fsym_security_id IS NOT NULL
+      AND c.fref_security_type IN ('SHARE', 'ADR', 'DR', 'GDR')
+  ) t WHERE rn = 1;
 
   CREATE TABLE cusip_hits AS
   SELECT DISTINCT substr(trim(cusip), 1, 6) AS cusip6, fsym_id
@@ -158,16 +167,27 @@ db_exec(con_fs, "
   WHERE substr(trim(cusip), 1, 6) IN (SELECT DISTINCT cusip6 FROM sdc_raw WHERE cusip6 IS NOT NULL);
 
   CREATE TABLE cusip_map AS
-  SELECT cusip6, min(sec_id) AS fsym_id
-  FROM (
-    SELECT h.cusip6, c.fsym_security_id AS sec_id FROM cusip_hits h
-    JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_security_id = h.fsym_id
-    WHERE c.fsym_security_id IS NOT NULL
-    UNION ALL
-    SELECT h.cusip6, c.fsym_security_id AS sec_id FROM cusip_hits h
-    JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_regional_id = h.fsym_id
-    WHERE c.fsym_security_id IS NOT NULL
-  ) t GROUP BY cusip6;
+  SELECT cusip6, fsym_id FROM (
+    SELECT cusip6, sec_id AS fsym_id,
+           row_number() OVER (PARTITION BY cusip6 ORDER BY is_prim, is_share, sec_id) AS rn
+    FROM (
+      SELECT h.cusip6, c.fsym_security_id AS sec_id,
+             CASE WHEN c.fsym_security_id = c.fsym_primary_equity_id THEN 0 ELSE 1 END AS is_prim,
+             CASE WHEN c.fref_security_type = 'SHARE' THEN 0 ELSE 1 END AS is_share
+      FROM cusip_hits h
+      JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_security_id = h.fsym_id
+      WHERE c.fsym_security_id IS NOT NULL
+        AND c.fref_security_type IN ('SHARE', 'ADR', 'DR', 'GDR')
+      UNION ALL
+      SELECT h.cusip6, c.fsym_security_id AS sec_id,
+             CASE WHEN c.fsym_security_id = c.fsym_primary_equity_id THEN 0 ELSE 1 END AS is_prim,
+             CASE WHEN c.fref_security_type = 'SHARE' THEN 0 ELSE 1 END AS is_share
+      FROM cusip_hits h
+      JOIN read_parquet('{WRDS}/factset_common/sym_coverage/*.parquet') c ON c.fsym_regional_id = h.fsym_id
+      WHERE c.fsym_security_id IS NOT NULL
+        AND c.fref_security_type IN ('SHARE', 'ADR', 'DR', 'GDR')
+    ) u
+  ) t WHERE rn = 1;
 
   CREATE TABLE ev_glob AS
   WITH m1 AS (
@@ -187,9 +207,20 @@ db_exec(con_fs, "
   WHERE d.rn = 1;
 
   CREATE TABLE act_f AS
-  SELECT DISTINCT factset_fund_id AS f
-  FROM read_parquet('{WRDS}/factset_own/own_ent_funds/*.parquet')
-  WHERE active_flag = 1 AND (etf_type IS NULL OR trim(CAST(etf_type AS VARCHAR)) = '');
+  SELECT DISTINCT f.factset_fund_id AS f
+  FROM read_parquet('{WRDS}/factset_own/own_ent_funds/*.parquet') f
+  LEFT JOIN read_parquet('{WRDS}/factset_common/sym_entity/*.parquet') fn
+    ON fn.factset_entity_id = f.factset_fund_id
+  WHERE f.fund_type = 'OEF'
+    AND (f.etf_type IS NULL OR trim(CAST(f.etf_type AS VARCHAR)) = '')
+    AND coalesce(f.style, '') <> 'Index'
+    AND NOT regexp_matches(upper(coalesce(fn.entity_proper_name, '')),
+      'INDEX|INDX|IDX|ETF|SPDR|ISHARES|TRACKER|PASSIVE|MSCI |S&P 500|FTSE 100|EURO STOXX|TOPIX|NIKKEI 225')
+    AND f.factset_fund_id NOT IN (
+      SELECT DISTINCT factset_feeder_fund_id
+      FROM read_parquet('{WRDS}/factset_own/own_ent_funds_feeder_master/*.parquet')
+      WHERE factset_feeder_fund_id IS NOT NULL
+    );
 
   CREATE TABLE h_g AS
   SELECT o.factset_fund_id AS f, CAST(o.report_date AS DATE) AS r, o.fsym_id AS k, sum(o.adj_mv) AS mv
@@ -273,17 +304,32 @@ cn_hold <- db_query(con_cn, "
   WITH mret AS (
     SELECT lpad(CAST(stkcd AS VARCHAR), 6, '0') stkcd,
            CAST(strptime(CAST(trdmnt AS VARCHAR), '%Y%m') AS DATE) mo
-    FROM read_parquet('{WRDS}/csmar_trade/trd_mnth/*.parquet') WHERE mretwd IS NOT NULL
+    FROM read_parquet('{WRDS}/csmar_trade/trd_mnth/*.parquet')
+    WHERE mretwd IS NOT NULL AND markettype IN (1, 4, 16, 32, 64)
+  ),
+  co_delist AS (
+    SELECT DISTINCT lpad(CAST(stkcd AS VARCHAR), 6, '0') stkcd
+    FROM read_parquet('{WRDS}/csmar_trade/trd_co/*.parquet')
+    WHERE statco = 'D'
   ),
   last_mo AS (SELECT stkcd, max(mo) last_m FROM mret GROUP BY 1),
   delist AS (
-    SELECT stkcd j, last_m FROM last_mo
-    WHERE last_m >= DATE '2006-01-01' AND last_m <= (SELECT max(last_m) - INTERVAL 6 MONTH FROM last_mo)
+    SELECT l.stkcd j, l.last_m FROM last_mo l
+    SEMI JOIN co_delist d ON d.stkcd = l.stkcd
+    WHERE l.last_m >= DATE '2006-01-01' AND l.last_m <= (SELECT max(last_m) - INTERVAL 6 MONTH FROM last_mo)
+  ),
+  act_cn AS (
+    SELECT DISTINCT masterfundcode
+    FROM read_parquet('{WRDS}/csmar_funds/fund_maininfo/*.parquet')
+    WHERE isindexfund = 2 AND isetf = 2 AND isqdii = 2 AND isactiveorpassive = 1
+      AND category IN ('Stock Fund', 'Hybrid Fund')
   ),
   fh AS (
-    SELECT masterfundcode f, CAST(enddate AS DATE) r, lpad(CAST(symbol AS VARCHAR), 6, '0') k, sum(marketvalue) mv
-    FROM read_parquet('{WRDS}/csmar_funds/fund_portfolio_stock/*.parquet')
-    WHERE month(CAST(enddate AS DATE)) IN (6, 12) AND shares > 0 AND marketvalue > 0
+    SELECT p.masterfundcode f, CAST(p.enddate AS DATE) r, lpad(CAST(p.symbol AS VARCHAR), 6, '0') k, sum(p.marketvalue) mv
+    FROM read_parquet('{WRDS}/csmar_funds/fund_portfolio_stock/*.parquet') p
+    SEMI JOIN act_cn a ON a.masterfundcode = p.masterfundcode
+    WHERE p.reporttypeid IN (5, 6) AND p.investmenttype = 3
+      AND month(CAST(p.enddate AS DATE)) IN (6, 12) AND p.shares > 0 AND p.marketvalue > 0
     GROUP BY 1, 2, 3
   ),
   fcnt AS (SELECT f, r, count(*) n_stk, sum(mv) tot_mv FROM fh GROUP BY 1, 2 HAVING count(*) >= 20),

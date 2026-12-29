@@ -197,7 +197,18 @@ db_exec(con_fs, "
   CREATE TABLE act_f AS
   SELECT DISTINCT f.factset_fund_id AS f
   FROM read_parquet('{WRDS}/factset_own/own_ent_funds/*.parquet') f
-  WHERE f.active_flag = 1 AND (f.etf_type IS NULL OR trim(CAST(f.etf_type AS VARCHAR)) = '');
+  LEFT JOIN read_parquet('{WRDS}/factset_common/sym_entity/*.parquet') fn
+    ON fn.factset_entity_id = f.factset_fund_id
+  WHERE f.fund_type = 'OEF'
+    AND (f.etf_type IS NULL OR trim(CAST(f.etf_type AS VARCHAR)) = '')
+    AND coalesce(f.style, '') <> 'Index'
+    AND NOT regexp_matches(upper(coalesce(fn.entity_proper_name, '')),
+      'INDEX|INDX|IDX|ETF|SPDR|ISHARES|TRACKER|PASSIVE|MSCI |S&P 500|FTSE 100|EURO STOXX|TOPIX|NIKKEI 225')
+    AND f.factset_fund_id NOT IN (
+      SELECT DISTINCT factset_feeder_fund_id
+      FROM read_parquet('{WRDS}/factset_own/own_ent_funds_feeder_master/*.parquet')
+      WHERE factset_feeder_fund_id IS NOT NULL
+    );
   CREATE TABLE fr_fs AS
   SELECT o.factset_fund_id AS f, CAST(o.report_date AS DATE) AS r,
          count(DISTINCT o.fsym_id) AS nh, sum(o.adj_mv) AS eqv
@@ -222,12 +233,19 @@ cat(sprintf("  [FactSet focused churn]    gross=%.2f (med %.0f) vs net=%.2f (med
 ## 6. China CSMAR Active Mutual Funds (2006-2024)
 con_cn <- db_connect()
 db_exec(con_cn, "
+  CREATE TABLE act_cn AS
+  SELECT DISTINCT masterfundcode
+  FROM read_parquet('{WRDS}/csmar_funds/fund_maininfo/*.parquet')
+  WHERE isindexfund = 2 AND isetf = 2 AND isqdii = 2 AND isactiveorpassive = 1
+    AND category IN ('Stock Fund', 'Hybrid Fund');
   CREATE TABLE h_cn AS
-  SELECT masterfundcode AS f, CAST(enddate AS DATE) AS r, lpad(CAST(symbol AS VARCHAR), 6, '0') AS k,
-         sum(marketvalue) AS mv
-  FROM read_parquet('{WRDS}/csmar_funds/fund_portfolio_stock/*.parquet')
-  WHERE month(CAST(enddate AS DATE)) IN (6, 12) AND shares > 0 AND marketvalue > 0
-    AND CAST(enddate AS DATE) >= DATE '2006-01-01'
+  SELECT p.masterfundcode AS f, CAST(p.enddate AS DATE) AS r, lpad(CAST(p.symbol AS VARCHAR), 6, '0') AS k,
+         sum(p.marketvalue) AS mv
+  FROM read_parquet('{WRDS}/csmar_funds/fund_portfolio_stock/*.parquet') p
+  SEMI JOIN act_cn a ON a.masterfundcode = p.masterfundcode
+  WHERE p.reporttypeid IN (5, 6) AND p.investmenttype = 3
+    AND month(CAST(p.enddate AS DATE)) IN (6, 12) AND p.shares > 0 AND p.marketvalue > 0
+    AND CAST(p.enddate AS DATE) >= DATE '2006-01-01'
   GROUP BY 1, 2, 3;
   CREATE TABLE fr_cn AS
   SELECT f, r, count(DISTINCT k) AS nh, sum(mv) AS eqv FROM h_cn GROUP BY 1, 2;

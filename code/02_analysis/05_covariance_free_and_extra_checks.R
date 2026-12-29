@@ -60,22 +60,24 @@ pos[, `:=`(wj_v = wj * v, flow_v = flow_c * v,
            wjv_c = wj * v_c, flv_c = flow_c * v_c, fe = .GRP), by = .(eid, f)]
 pos[, ek  := .GRP, by = .(eid, k)]
 pos[, ekl := .GRP, by = .(eid, k, lipper)]
-pos[, n_ek := .N, by = ek]
+pos[, `:=`(n_ek = .N, sd_wj_ek = sd(wj)), by = ek]
+pos_ek <- pos[n_ek >= 3 & !is.na(sd_wj_ek) & sd_wj_ek > 1e-4]
 
 m_ek0 <- feols(dw_w ~ wj_v + v + flow_v | fe + ek, pos, cluster = ~ eid + f)
-m_ek  <- feols(dw_w ~ wj_v + v + flow_v | fe + ek[wj], pos[n_ek >= 3], cluster = ~ eid + f, fixef.tol = 1e-4)
+m_ek  <- feols(dw_w ~ wj_v + v + flow_v | fe + ek[wj], pos_ek, cluster = ~ eid + f, fixef.tol = 1e-5, fixef.iter = 500)
 pos_l <- pos[!is.na(lipper)]
-pos_l[, n_ekl := .N, by = ekl]
-m_ekl <- feols(dw_w ~ wj_v + v + flow_v | fe + ekl[wj], pos_l[n_ekl >= 3], cluster = ~ eid + f, fixef.tol = 1e-4)
+pos_l[, `:=`(n_ekl = .N, sd_wj_ekl = sd(wj)), by = ekl]
+pos_l_ekl <- pos_l[n_ekl >= 3 & !is.na(sd_wj_ekl) & sd_wj_ekl > 1e-4]
+m_ekl <- feols(dw_w ~ wj_v + v + flow_v | fe + ekl[wj], pos_l_ekl, cluster = ~ eid + f, fixef.tol = 1e-5, fixef.iter = 500)
 
 # Nonlinear size and continuing-share specifications (Panel B of Table 4)
 m_lv_1 <- feols(dw_w ~ wj_v + flow_v + v + lv | fe + ek, pos, cluster = ~ eid + f)
-m_lv_2 <- feols(dw_w ~ wj_v + flow_v + v + lv | fe + ek[wj], pos[n_ek >= 3], cluster = ~ eid + f, fixef.tol = 1e-4)
-m_lv_3 <- feols(dw_w ~ wj_v + flow_v + v + lv | fe + ekl[wj], pos_l[n_ekl >= 3], cluster = ~ eid + f, fixef.tol = 1e-4)
+m_lv_2 <- feols(dw_w ~ wj_v + flow_v + v + lv | fe + ek[wj], pos_ek, cluster = ~ eid + f, fixef.tol = 1e-5, fixef.iter = 500)
+m_lv_3 <- feols(dw_w ~ wj_v + flow_v + v + lv | fe + ekl[wj], pos_l_ekl, cluster = ~ eid + f, fixef.tol = 1e-5, fixef.iter = 500)
 
 m_vc_1 <- feols(dw_w ~ wjv_c + flv_c + v_c + lv_c + invNv_c + invNlv_c | fe + ek, pos, cluster = ~ eid + f)
-m_vc_2 <- feols(dw_w ~ wjv_c + flv_c + v_c + lv_c + invNv_c + invNlv_c | fe + ek[wj], pos[n_ek >= 3], cluster = ~ eid + f, fixef.tol = 1e-4)
-m_vc_3 <- feols(dw_w ~ wjv_c + flv_c + v_c + lv_c + invNv_c + invNlv_c | fe + ekl[wj], pos_l[n_ekl >= 3], cluster = ~ eid + f, fixef.tol = 1e-4)
+m_vc_2 <- feols(dw_w ~ wjv_c + flv_c + v_c + lv_c + invNv_c + invNlv_c | fe + ek[wj], pos_ek, cluster = ~ eid + f, fixef.tol = 1e-5, fixef.iter = 500)
+m_vc_3 <- feols(dw_w ~ wjv_c + flv_c + v_c + lv_c + invNv_c + invNlv_c | fe + ekl[wj], pos_l_ekl, cluster = ~ eid + f, fixef.tol = 1e-5, fixef.iter = 500)
 print(etable(m_ek0, m_ek, m_ekl, m_lv_1, m_lv_2, m_lv_3, m_vc_1, m_vc_2, m_vc_3, digits = 4))
 
 # Pre-announcement placebo window (r_prev -> r0)
@@ -137,11 +139,11 @@ m_pp[, n_ek := .N, by = ek]
 m_diff2 <- feols(dw_diff ~ wjv_c + flv_c + v_c + lv_c + invNv_c + invNlv_c | fe + ek[wj],
                  m_pp[n_ek >= 3], cluster = ~ eid + f, fixef.tol = 1e-4)
 # (b) Adding predetermined N_{f,0}^{-1} v_{fk} to Panel A Column (2) (or Panel B Col 1/2)
-pos[, invN0_v := v / nh0]
+pos_ek[, invN0_v := v / nh0]
 m_ek_invN <- feols(dw_w ~ wj_v + v + lv + flow_v + invN0_v | fe + ek[wj],
-                   pos[n_ek >= 3], cluster = ~ eid + f, fixef.tol = 1e-4)
+                   pos_ek, cluster = ~ eid + f, fixef.tol = 1e-5, fixef.iter = 500)
 m_vc1_invN0 <- feols(dw_w ~ wjv_c + flv_c + v_c + lv_c + I(v_c / nh0) + I(lv_c / nh0) | fe + ek[wj],
-                     pos[n_ek >= 3], cluster = ~ eid + f, fixef.tol = 1e-4)
+                     pos_ek, cluster = ~ eid + f, fixef.tol = 1e-5, fixef.iter = 500)
 cat(sprintf("Post-minus-pre Col(2) wjv_c: %.4f (%.4f), N = %d\n",
             coef(m_diff2)[["wjv_c"]], se(m_diff2)[["wjv_c"]], nobs(m_diff2)))
 cat(sprintf("Adding N_{f,0}^{-1} v_fk (Col 2): %.4f (%.4f) | cont-share w/ N0: %.4f (%.4f)\n",
@@ -326,8 +328,12 @@ db_exec(con, sprintf("
   CREATE TABLE ev AS SELECT eid, j, date_trunc('month', CAST(A AS DATE)) - INTERVAL 1 DAY mo FROM read_parquet('%s');
   CREATE TABLE u_mo AS SELECT DISTINCT mo FROM ev;
   CREATE TABLE nm AS
-  SELECT DISTINCT permno, substr(ncusip, 1, 6) c6, CAST(namedt AS DATE) d0, CAST(nameendt AS DATE) d1
-  FROM read_parquet('{WRDS}/crsp_a_stock/msenames/*.parquet') WHERE ncusip IS NOT NULL;
+  SELECT DISTINCT permno, substr(ncusip, 1, 6) c6, substr(cusip, 1, 6) hc6,
+         CAST(namedt AS DATE) d0, CAST(nameendt AS DATE) d1
+  FROM read_parquet('{WRDS}/crsp_a_stock/msenames/*.parquet')
+  WHERE ncusip IS NOT NULL OR cusip IS NOT NULL;
+  CREATE TABLE nm_hdr AS
+  SELECT DISTINCT permno, hc6 FROM nm WHERE hc6 IS NOT NULL;
   CREATE TABLE esg_raw AS
   SELECT substr(issuer_cusip, 1, 6) c6, last_day(CAST(as_of_date AS DATE)) mo,
          avg(industry_adjusted_score) esg_ind
@@ -335,9 +341,21 @@ db_exec(con, sprintf("
   WHERE issuer_cusip IS NOT NULL AND industry_adjusted_score IS NOT NULL
   GROUP BY 1, 2;
   CREATE TABLE esg_pm AS
-  SELECT nm.permno, e.mo, avg(e.esg_ind) esg_ind
-  FROM esg_raw e JOIN u_mo USING (mo) JOIN nm ON nm.c6 = e.c6 AND e.mo BETWEEN nm.d0 AND nm.d1
-  GROUP BY 1, 2;
+  WITH m_hist AS (
+    SELECT nm.permno, e.mo, avg(e.esg_ind) esg_ind
+    FROM esg_raw e JOIN u_mo USING (mo)
+    JOIN nm ON nm.c6 = e.c6 AND e.mo BETWEEN nm.d0 AND nm.d1
+    GROUP BY 1, 2
+  ),
+  m_hdr AS (
+    SELECT h.permno, e.mo, avg(e.esg_ind) esg_ind
+    FROM esg_raw e JOIN u_mo USING (mo)
+    JOIN nm_hdr h ON h.hc6 = e.c6
+    LEFT JOIN m_hist mh ON mh.permno = h.permno AND mh.mo = e.mo
+    WHERE mh.permno IS NULL
+    GROUP BY 1, 2
+  )
+  SELECT * FROM m_hist UNION ALL SELECT * FROM m_hdr;
 ", p_work("ev.parquet")))
 
 mn_esg <- db_query(con, sprintf("

@@ -14,7 +14,7 @@ con <- db_connect("iias12.duckdb", tmp_subdir = "tmps12")
 dbExecute(con, sql_path(sprintf("CREATE OR REPLACE TABLE ev AS SELECT * FROM read_parquet('%s')", file.path(W, "ev.parquet"))))
 dbExecute(con, sql_path("CREATE OR REPLACE TABLE msf AS SELECT permno, last_day(date) mo, cfacshr, abs(prc) prc, hsiccd
   FROM read_parquet('{WRDS}/crsp_a_stock/msf/*.parquet') WHERE date >= '2001-01-01'"))
-## first filing per manager-report date; CUSIP -> PERMNO by historical NCUSIP; split-adjust at file month
+## first filing per manager-report date; CUSIP -> PERMNO by historical NCUSIP at rdate (fallback to fdate); split-adjust at file month
 dbExecute(con, sql_path("CREATE OR REPLACE TABLE h AS
   WITH keep AS (SELECT fundno::BIGINT f FROM read_parquet('{WRDS}/tr_mutualfunds/s12type1/*.parquet')
                 GROUP BY 1 HAVING mode(ioc ORDER BY rdate DESC, fdate DESC, ioc) IN (2,3,4)
@@ -22,12 +22,16 @@ dbExecute(con, sql_path("CREATE OR REPLACE TABLE h AS
        s AS (SELECT fundno::BIGINT f, rdate r, fdate, cusip, shares FROM read_parquet('{WRDS}/tr_mutualfunds/s12/*.parquet')
              WHERE rdate >= '2001-06-30' AND shares > 0 AND cusip IS NOT NULL AND fundno::BIGINT IN (SELECT f FROM keep)),
        fst AS (SELECT f, r, min(fdate) fd FROM s GROUP BY 1,2),
-       n AS (SELECT permno, ncusip, namedt, nameendt FROM read_parquet('{WRDS}/crsp_a_stock/msenames/*.parquet') WHERE ncusip IS NOT NULL AND shrcd IN (10,11))
-  SELECT s.f, s.r, n.permno k, sum(s.shares * mf.cfacshr) ash, sum(s.shares * mf.cfacshr / mr.cfacshr * mr.prc) mv
-  FROM s JOIN fst ON fst.f = s.f AND fst.r = s.r AND fst.fd = s.fdate
-  JOIN n ON n.ncusip = s.cusip AND s.r BETWEEN n.namedt AND n.nameendt
-  JOIN msf mf ON mf.permno = n.permno AND mf.mo = last_day(s.fdate)
-  JOIN msf mr ON mr.permno = n.permno AND mr.mo = last_day(s.r)
+       n AS (SELECT permno, ncusip, namedt, nameendt FROM read_parquet('{WRDS}/crsp_a_stock/msenames/*.parquet') WHERE ncusip IS NOT NULL AND shrcd IN (10,11)),
+       m_id AS (SELECT s.f, s.r, s.fdate, s.shares, coalesce(nr.permno, nf.permno) k
+                FROM s JOIN fst ON fst.f = s.f AND fst.r = s.r AND fst.fd = s.fdate
+                LEFT JOIN n nr ON nr.ncusip = s.cusip AND s.r BETWEEN nr.namedt AND nr.nameendt
+                LEFT JOIN n nf ON nf.ncusip = s.cusip AND s.fdate BETWEEN nf.namedt AND nf.nameendt
+                WHERE coalesce(nr.permno, nf.permno) IS NOT NULL)
+  SELECT s.f, s.r, s.k, sum(s.shares * mf.cfacshr) ash, sum(s.shares * mf.cfacshr / mr.cfacshr * mr.prc) mv
+  FROM m_id s
+  JOIN msf mf ON mf.permno = s.k AND mf.mo = last_day(s.fdate)
+  JOIN msf mr ON mr.permno = s.k AND mr.mo = last_day(s.r)
   WHERE mf.cfacshr > 0 AND mr.cfacshr > 0 AND mr.prc > 0
   GROUP BY 1,2,3"))
 dbExecute(con, sql_path("CREATE OR REPLACE TABLE fr AS SELECT f, r, sum(mv) eqv, count(*) nh FROM h GROUP BY 1,2"))

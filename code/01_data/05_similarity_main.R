@@ -13,13 +13,12 @@ W <- WORK_DIR
 a <- commandArgs(TRUE); fin <- if (length(a) >= 2) a[1] else "pairs_all.parquet"; fout <- if (length(a) >= 2) a[2] else "sim_all.parquet"
 ev <- setDT(read_parquet(file.path(W, "ev.parquet")))
 pairs <- setDT(read_parquet(file.path(W, fin)))
-msf <- read_wrds_dt("crsp_a_stock/msf", col_select = c("permno", "date", "ret", "prc", "shrout"))
+msf <- read_wrds_dt("crsp_a_stock/msf", col_select = c("permno", "date", "ret"))
 msf <- msf[date >= as.Date("1996-01-01") & !is.na(ret)]
 msf[, mo := as.IDate(format(date, "%Y-%m-01"))]
-## value-weighted market from lagged cap
-setorder(msf, permno, date)
-msf[, cap_l := shift(abs(prc) * shrout), by = permno]
-mkt <- msf[!is.na(cap_l), .(mret = sum(ret * cap_l) / sum(cap_l)), by = mo]
+## official Fama-French CRSP value-weighted common-stock market return
+ff <- read_wrds_dt("ff_all/factors_monthly", col_select = c("date", "mktrf", "rf"))
+mkt <- ff[, .(mo = as.IDate(format(date, "%Y-%m-01")), mret = mktrf + rf)]
 msf <- merge(msf, mkt, by = "mo")
 setkey(msf, mo)
 res <- vector("list", nrow(ev))
